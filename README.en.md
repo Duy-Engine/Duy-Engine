@@ -54,7 +54,7 @@ An experimental cognitive engine project. It does **not** use an LLM or any exte
 ├─ sandbox/               Standalone sandbox source and fixed environment
 ├─ dist/                  Runtime output directory; src_*.cpp are source copies read by SRC_FEED
 ├─ tools/                 Smoke test, audit scripts, MCP connector, and other scripts
-├─ docs/                  Documentation (currently in Chinese)
+├─ docs/                  Documentation (English and Chinese)
 ├─ rebuild.ps1            Main engine build script
 ├─ start_brain.bat        Start the engine in the background and wait for the port
 ├─ stop_brain.ps1         Stop the engine and verify processes/port
@@ -115,7 +115,7 @@ print(rpc({"cmd": "step", "n": 10}))
 print(rpc({"cmd": "query", "kind": "统计"}))
 ```
 
-See [docs/命令参考.md](docs/命令参考.md) for the complete command reference (the document is in Chinese).
+See [docs/en/commands.md](docs/en/commands.md) for the complete command reference.
 
 ### Smoke test
 
@@ -129,16 +129,16 @@ The script starts an isolated copy of the engine on a separate port in a tempora
 
 ## 4. Documentation
 
-The detailed documentation is currently written in Chinese:
+Detailed documentation is available in both English and Chinese:
 
-| Document | Contents |
-|---|---|
-| [docs/架构设计.md](docs/架构设计.md) | Architecture, module responsibilities, data structures, generation pipeline, evolution and cognitive layer, persistence, safety boundaries |
-| [docs/技术文档.md](docs/技术文档.md) | Operators and expression layer, VM compilation/execution, `.duy` syntax, Duy execution engine, standard parameter library, rule/primitive formats, sandbox protocol, known limitations |
-| [docs/命令参考.md](docs/命令参考.md) | `engine.conf` keys, TCP commands (23), query types, configuration whitelists, start/stop, logs |
-| [docs/开发约定.md](docs/开发约定.md) | Numeric/parameter discipline, comment and documentation conventions, data/code separation, testing and commit conventions |
-| [duy/README.md](duy/README.md) | `.duy` framework, module list, loading and parameter rules |
-| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | Third-party attribution (ConceptNet IsA corpus) and licensing |
+| Document | Chinese | Contents |
+|---|---|---|
+| [docs/en/architecture.md](docs/en/architecture.md) | [中文](docs/架构设计.md) | Architecture, module responsibilities, data structures, generation pipeline, evolution and cognitive layer, persistence, safety boundaries |
+| [docs/en/technical.md](docs/en/technical.md) | [中文](docs/技术文档.md) | Operators and expression layer, VM compilation/execution, `.duy` syntax, Duy execution engine, standard parameter library, rule/primitive formats, sandbox protocol, known limitations |
+| [docs/en/commands.md](docs/en/commands.md) | [中文](docs/命令参考.md) | `engine.conf` keys, TCP commands (23), query types, configuration whitelists, start/stop, logs |
+| [docs/en/development.md](docs/en/development.md) | [中文](docs/开发约定.md) | Numeric/parameter discipline, comment and documentation conventions, data/code separation, testing and commit conventions |
+| [duy/README.en.md](duy/README.en.md) | [中文](duy/README.md) | `.duy` framework, module list, loading and parameter rules |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | — | Third-party attribution (ConceptNet IsA corpus) and licensing |
 
 ---
 

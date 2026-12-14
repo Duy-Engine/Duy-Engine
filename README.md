@@ -125,14 +125,14 @@ python tools\smoke_test.py
 
 ## 四、文档导航
 
-| 文档 | 内容 |
-|---|---|
-| [docs/架构设计.md](docs/架构设计.md) | 总体架构、模块职责、数据结构、一代流水、演化与认知层、持久化、安全边界 |
-| [docs/技术文档.md](docs/技术文档.md) | 算子与表达式层、VM 编译执行、`.duy` 语法、独语执行机、标准参数库、规则/原语格式、沙箱协议、已知限制 |
-| [docs/命令参考.md](docs/命令参考.md) | `engine.conf` 键表、TCP 命令（23 个）、查询类型、配置白名单、启停与日志 |
-| [docs/开发约定.md](docs/开发约定.md) | 数值与参数纪律、注释与文档规范、数据与代码分离、测试与提交约定 |
-| [duy/README.md](duy/README.md) | `.duy` 组件框架、模块清单、装载与参数规则 |
-| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | 第三方材料（ConceptNet IsA 语料）署名与许可 |
+| 文档 | English | 内容 |
+|---|---|---|
+| [docs/架构设计.md](docs/架构设计.md) | [English](docs/en/architecture.md) | 总体架构、模块职责、数据结构、一代流水、演化与认知层、持久化、安全边界 |
+| [docs/技术文档.md](docs/技术文档.md) | [English](docs/en/technical.md) | 算子与表达式层、VM 编译执行、`.duy` 语法、独语执行机、标准参数库、规则/原语格式、沙箱协议、已知限制 |
+| [docs/命令参考.md](docs/命令参考.md) | [English](docs/en/commands.md) | `engine.conf` 键表、TCP 命令（23 个）、查询类型、配置白名单、启停与日志 |
+| [docs/开发约定.md](docs/开发约定.md) | [English](docs/en/development.md) | 数值与参数纪律、注释与文档规范、数据与代码分离、测试与提交约定 |
+| [duy/README.md](duy/README.md) | [English](duy/README.en.md) | `.duy` 组件框架、模块清单、装载与参数规则 |
+| [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) | — | 第三方材料（ConceptNet IsA 语料）署名与许可 |
 
 ---
 
