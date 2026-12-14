@@ -1,4 +1,4 @@
-# Sandbox.ps1 - 沙箱裁剪版编译（纯求值器）
+﻿# Sandbox.ps1 - 沙箱裁剪版编译（纯求值器）
 # 用法: .\Sandbox.ps1
 # 与 rebuild.ps1 的区别：只编 sandbox_srv.cpp + sandbox_eval.cpp；不停生产引擎、不写 .stop_reason。
 $ErrorActionPreference = "Stop"

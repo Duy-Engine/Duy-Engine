@@ -1,4 +1,4 @@
-# rebuild.ps1 - 大脑引擎编译
+﻿# rebuild.ps1 - 大脑引擎编译
 # 用法: .\rebuild.ps1
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
