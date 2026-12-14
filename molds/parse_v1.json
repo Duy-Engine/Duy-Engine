@@ -1,0 +1,249 @@
+{
+ "mold": "parse_v1",
+ "desc": "引擎核心件切片：编译前端 parse_expr 的最小子集——调度场算法（中缀 → RPN）·只处理单字符数字与 + - * / 四运算符（括号留作后续扩展）。C++ 原型 parse_expr（brain_words.cpp·优先级 POW>MUL/DIV/MOD>ADD/SUB>比较）。四条关键设计：① 新语言无 if ⇒ 分支一律算术选择·(x==k) 记 (1-min(1,abs(x-k))) ② **条件拼接用 start=条件-1 且 len 固定 1**——str_sub 的 len≤0 语义 = 切到串尾不是空串·不能拿 len 当条件门 ③ **栈以「首字符 = 栈顶」模拟**·push = 前插（str_cat from_a=新字符 + from_b=栈）·pop = 去首（start=_pop·栈剩 1 字符时 start=1 越界 ⇒ 正好返回空串）⇒ 栈文本长度即深度·无需指针 ④ **无 ASCII→字符算子**（str_num 出十进制文本·不是字符）⇒ 栈只能存文本不能存数值。",
+ "skeleton": {
+  "key": "parse_lang",
+  "scope": "per_unit",
+  "ret": "_rl",
+  "steps": [
+   {
+    "op": "str_read",
+    "concept": "src:expr",
+    "out_concept": "w:src",
+    "out": "_len"
+   },
+   {
+    "op": "eval_expr",
+    "src": "0",
+    "out": "_i"
+   },
+   {
+    "op": "str_cat",
+    "a": "",
+    "b": "",
+    "out_concept": "w:out",
+    "out": "_o0"
+   },
+   {
+    "op": "str_cat",
+    "a": "",
+    "b": "",
+    "out_concept": "w:st",
+    "out": "_s0"
+   },
+   {
+    "op": "while",
+    "until": "(_i+1-_len)",
+    "out": "_w1",
+    "body": [
+     {
+      "op": "str_sub",
+      "from_concept": "w:src",
+      "start": "(0+$_i)",
+      "len": "1",
+      "out_concept": "w:cur",
+      "out": "_cs"
+     },
+     {
+      "op": "str_ord",
+      "from_concept": "w:cur",
+      "out": "_c"
+     },
+     {
+      "op": "eval_expr",
+      "src": "1-min(1,abs(floor(($_c-48)/10)))",
+      "out": "_isnum"
+     },
+     {
+      "op": "eval_expr",
+      "src": "(1-min(1,abs($_c-43)))*1+(1-min(1,abs($_c-45)))*1+(1-min(1,abs($_c-42)))*2+(1-min(1,abs($_c-47)))*2",
+      "out": "_prio"
+     },
+     {
+      "op": "eval_expr",
+      "src": "min(1,(0+$_prio))",
+      "out": "_isop"
+     },
+     {
+      "op": "str_sub",
+      "from_concept": "w:st",
+      "start": "0",
+      "len": "1",
+      "out_concept": "w:top",
+      "out": "_ts"
+     },
+     {
+      "op": "str_ord",
+      "from_concept": "w:top",
+      "out": "_tc"
+     },
+     {
+      "op": "eval_expr",
+      "src": "(1-min(1,abs($_tc-43)))*1+(1-min(1,abs($_tc-45)))*1+(1-min(1,abs($_tc-42)))*2+(1-min(1,abs($_tc-47)))*2",
+      "out": "_tprio"
+     },
+     {
+      "op": "eval_expr",
+      "src": "1-min(1,max(0,$_prio-$_tprio))",
+      "out": "_ge"
+     },
+     {
+      "op": "eval_expr",
+      "src": "$_isop*min(1,(0+$_tc))*(0+$_ge)",
+      "out": "_pop"
+     },
+     {
+      "op": "str_sub",
+      "from_concept": "w:top",
+      "start": "($_pop-1)",
+      "len": "1",
+      "out_concept": "w:add1",
+      "out": "_a1"
+     },
+     {
+      "op": "str_cat",
+      "from_a": "w:out",
+      "from_b": "w:add1",
+      "out_concept": "w:out",
+      "out": "_o1"
+     },
+     {
+      "op": "str_sub",
+      "from_concept": "w:st",
+      "start": "(0+$_pop)",
+      "len": "($_len+8)",
+      "out_concept": "w:st",
+      "out": "_s1"
+     },
+     {
+      "op": "str_sub",
+      "from_concept": "w:cur",
+      "start": "($_isnum-1)",
+      "len": "1",
+      "out_concept": "w:add2",
+      "out": "_a2"
+     },
+     {
+      "op": "str_cat",
+      "from_a": "w:out",
+      "from_b": "w:add2",
+      "out_concept": "w:out",
+      "out": "_o2"
+     },
+     {
+      "op": "str_sub",
+      "from_concept": "w:cur",
+      "start": "($_isop-1)",
+      "len": "1",
+      "out_concept": "w:add3",
+      "out": "_a3"
+     },
+     {
+      "op": "str_cat",
+      "from_a": "w:add3",
+      "from_b": "w:st",
+      "out_concept": "w:st",
+      "out": "_s2"
+     },
+     {
+      "op": "eval_expr",
+      "src": "$_i+1",
+      "out": "_i"
+     },
+     {
+      "op": "eval_expr",
+      "src": "(0+$_len)",
+      "out": "_len"
+     }
+    ]
+   },
+   {
+    "op": "while",
+    "until": "(1-min(1,(0+_tc2)))",
+    "out": "_w2",
+    "body": [
+     {
+      "op": "str_sub",
+      "from_concept": "w:st",
+      "start": "0",
+      "len": "1",
+      "out_concept": "w:top2",
+      "out": "_t2"
+     },
+     {
+      "op": "str_ord",
+      "from_concept": "w:top2",
+      "out": "_tc2"
+     },
+     {
+      "op": "str_cat",
+      "from_a": "w:out",
+      "from_b": "w:top2",
+      "out_concept": "w:out",
+      "out": "_o3"
+     },
+     {
+      "op": "str_sub",
+      "from_concept": "w:st",
+      "start": "1",
+      "len": "($_len+8)",
+      "out_concept": "w:st",
+      "out": "_s3"
+     }
+    ]
+   },
+   {
+    "op": "str_read",
+    "concept": "w:out",
+    "out_concept": "emit:rpn",
+    "out": "_rl"
+   }
+  ]
+ },
+ "tests": [
+  {
+   "mem": {
+    "src:expr": "1+2*3"
+   },
+   "expect": [
+    {
+     "concept": "emit:rpn",
+     "equals": "123*+"
+    }
+   ]
+  },
+  {
+   "mem": {
+    "src:expr": "1*2+3"
+   },
+   "expect": [
+    {
+     "concept": "emit:rpn",
+     "equals": "12*3+"
+    }
+   ]
+  },
+  {
+   "mem": {
+    "src:expr": "5"
+   },
+   "expect": [
+    {
+     "concept": "emit:rpn",
+     "equals": "5"
+    }
+   ]
+  },
+  {
+   "mem": {
+    "src:expr": "1+2+3"
+   },
+   "expect": [
+    {
+     "concept": "emit:rpn",
+     "equals": "12+3+"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+# 单元模块 duy.sense（感知域·重构链第一环）
+# 功能：SELF_SENSE——引擎自省：在役组件定义全量导出（prim_dump 通路）
+# 层级：功能（组件）→ 模块（本文件）→ 框架；调用纪律：组件只调宿主算子·跨文件调用不要出现
+
+# 单元模块 duy.sense（感知域·重构链第一环）
+# 功能：SELF_SENSE——引擎自省：在役组件定义全量导出（prim_dump 通路）
+# 层级：功能（组件）→ 模块（本文件）→ 框架；调用纪律：组件只调宿主算子·跨文件调用不要出现
+
+prim_key SELF_SENSE
+prim_scope per_unit
+prim_run once
+prim_param cond expr
+prim_ret _s32
+# 感知环（重构链第一环·prim_dump 自描述导出）：按 key 逐件导出在役组件定义 JSON 文本 →
+# 本单位 text 记忆（write_text_mem·val=TEXT_MEM_VAL·decay 缺省 PRIM_DECAY_DEFAULT）。
+# 回执 = 各步落库长度（0 = 目标不在役·空文本不落）——TAIL 壳待命回执 0 即在役状态信号。
+# 概念命名 self:prim:<KEY>（域:名·判别环 prim_search 的定义文本输入源）；
+# 组件集变化时用 refactor 同步本清单（新增组件加步·移除的组件删步）。
+# ⚠ 观测面备忘：text 型记忆不在 query 概念聚合面（只聚合 knowledge）——接通验证走插桩或 wm_txt 增量。
+prim_dump key='FORAGE' out_concept='self:prim:FORAGE' out='_s0'
+prim_dump key='ENSEMBLES' out_concept='self:prim:ENSEMBLES' out='_s1'
+prim_dump key='LAYER' out_concept='self:prim:LAYER' out='_s2'
+prim_dump key='SENSE' out_concept='self:prim:SENSE' out='_s3'
+prim_dump key='TAIL' out_concept='self:prim:TAIL' out='_s4'
+prim_dump key='ADV_MAINT' out_concept='self:prim:ADV_MAINT' out='_s5'
+prim_dump key='MECH_PIPE' out_concept='self:prim:MECH_PIPE' out='_s6'
+prim_dump key='GEN_MEM' out_concept='self:prim:GEN_MEM' out='_s7'
+prim_dump key='MEASURE' out_concept='self:prim:MEASURE' out='_s8'
+prim_dump key='MEASURE_ALIGN' out_concept='self:prim:MEASURE_ALIGN' out='_s9'
+prim_dump key='CLEAR_MEM' out_concept='self:prim:CLEAR_MEM' out='_s10'
+prim_dump key='BOOST_PROB' out_concept='self:prim:BOOST_PROB' out='_s11'
+prim_dump key='EVAL_EXPR' out_concept='self:prim:EVAL_EXPR' out='_s12'
+prim_dump key='NOW' out_concept='self:prim:NOW' out='_s13'
+prim_dump key='RAND_VAL' out_concept='self:prim:RAND_VAL' out='_s14'
+prim_dump key='MEM_COUNT' out_concept='self:prim:MEM_COUNT' out='_s15'
+prim_dump key='CLAMP_VAR' out_concept='self:prim:CLAMP_VAR' out='_s16'
+prim_dump key='SELF_PATH' out_concept='self:prim:SELF_PATH' out='_s17'
+prim_dump key='STR_LEN' out_concept='self:prim:STR_LEN' out='_s18'
+prim_dump key='STR_READ_XFER' out_concept='self:prim:STR_READ_XFER' out='_s19'
+prim_dump key='PARSE_EXPR' out_concept='self:prim:PARSE_EXPR' out='_s20'
+prim_dump key='ATTACK_EXT' out_concept='self:prim:ATTACK_EXT' out='_s21'
+prim_dump key='TRIGGER_FIRE' out_concept='self:prim:TRIGGER_FIRE' out='_s22'
+prim_dump key='PROBE_SENSE' out_concept='self:prim:PROBE_SENSE' out='_s23'
+prim_dump key='VERIFY_LIB' out_concept='self:prim:VERIFY_LIB' out='_s24'
+prim_dump key='WRITE_PRIM' out_concept='self:prim:WRITE_PRIM' out='_s25'
+prim_dump key='WRITE_RULE' out_concept='self:prim:WRITE_RULE' out='_s26'
+prim_dump key='PARSE_MEM' out_concept='self:prim:PARSE_MEM' out='_s27'
+prim_dump key='EXEC_MEM' out_concept='self:prim:EXEC_MEM' out='_s28'
+prim_dump key='CLEAR_MEM_ALL' out_concept='self:prim:CLEAR_MEM_ALL' out='_s29'
+prim_dump key='CLEANUP_EVOLVED' out_concept='self:prim:CLEANUP_EVOLVED' out='_s30'
+prim_dump key='SENSE_OVERWRITE' out_concept='self:prim:SENSE_OVERWRITE' out='_s31'
+prim_dump key='SKEL_GEN' out_concept='self:prim:SKEL_GEN' out='_s32'

@@ -1,0 +1,266 @@
+{
+ "rules": [
+  {
+   "id": "safe_coord_escape",
+   "desc": "安全坐标逃生：越多单位坐标符合安全坐标 = 离危险越远 → 生态级清除威胁",
+   "scope": "per_gen",
+   "steps": [
+    {
+     "op": "MEASURE_ALIGN",
+     "radius": 30
+    },
+    {
+     "op": "CLEAR_MEM_ALL",
+     "concepts": [
+      "危险",
+      "受伤"
+     ],
+     "ratio": 0.5,
+     "prob": "ALIGN_RATE > 0.05"
+    }
+   ]
+  },
+  {
+   "id": "code_mem_test",
+   "desc": "清理代码（蓝方·code:clear）：EXPR 代码记忆值驱动剧痛清理",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "EXEC_MEM",
+     "var": "cx",
+     "concept": "code:clear"
+    },
+    {
+     "op": "BOOST_PROB",
+     "var": "clean_p2",
+     "base": "0",
+     "boost_var": "cx",
+     "gain": "0.5",
+     "cap": 0.9
+    },
+    {
+     "op": "CLEAR_MEM",
+     "concepts": [
+      "危险",
+      "受伤"
+     ],
+     "ratio": 0.5,
+     "prob": "$clean_p2"
+    }
+   ]
+  },
+  {
+   "id": "code_attack",
+   "desc": "对抗代码（红方·code:attack）：EXPR 代码值驱动单位自我制造威胁",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "EXEC_MEM",
+     "var": "ax",
+     "concept": "code:attack"
+    },
+    {
+     "op": "GEN_MEM",
+     "concept": "危险",
+     "val_expr": "$ax",
+     "decay": 0.9,
+     "prob": "$ax > 0"
+    }
+   ]
+  },
+  {
+   "id": "code_trigger_clear",
+   "desc": "触发式清理：代码值超阈值 -> 确定性清除威胁（应激解除·非概率）",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "EXEC_MEM",
+     "concept": "code:clear",
+     "var": "cx"
+    },
+    {
+     "op": "CLEAR_MEM",
+     "concepts": [
+      "危险",
+      "受伤"
+     ],
+     "ratio": 0.8,
+     "cond": "$cx > 0.8"
+    }
+   ]
+  },
+  {
+   "id": "code_trigger_ext",
+   "desc": "外部触发器闭环：内部代码 EXPR 超阈值 + 外部触发器就绪 -> 触发外部触发器（置位 + 外部日志）-> 确定性清除威胁",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "EXEC_MEM",
+     "concept": "code:clear",
+     "var": "cx"
+    },
+    {
+     "op": "TRIGGER_FIRE",
+     "concepts": [
+      "危险",
+      "受伤"
+     ],
+     "ratio": 0.8,
+     "cond": "min($cx > 0.8, $trig:clear_gate > 0.5) > 0.5",
+     "val_expr": "$cx",
+     "trig_out": "clear_gate",
+     "ext_log": 1
+    }
+   ]
+  },
+  {
+   "id": "code_trigger_cogn",
+   "desc": "认知代码：代码即认知（读取外部触发器状态）-> 行为由认知驱动——感知-认知-行为闭环",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "EXEC_MEM",
+     "concept": "code:cogn",
+     "var": "cx"
+    },
+    {
+     "op": "TRIGGER_FIRE",
+     "concepts": [
+      "危险",
+      "受伤"
+     ],
+     "ratio": 0.8,
+     "cond": "$cx > 0.5",
+     "val_expr": "$cx",
+     "trig_out": "clear_gate",
+     "ext_log": 1
+    }
+   ]
+  },
+  {
+   "id": "code_cogn_log",
+   "desc": "认知记录：EXEC_MEM 认知动作写外部日志——无论值 0/1（关闭也被认知到·认知全谱系可观察）",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "EXEC_MEM",
+     "concept": "code:cogn",
+     "var": "cx",
+     "ext_log": 1
+    }
+   ]
+  },
+  {
+   "id": "probe_parse",
+   "desc": "连通性测试解析：外部探测器无 key 探测端点 -> trigger 分类状态（probe_open=200/probe_refused=401,403/probe_reachable=存活/probe_dead=超时不可达）-> 神经元解析为生态概念记忆（开放/拒绝/连通/盲区）",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "GEN_MEM",
+     "concept": "开放",
+     "val": 0.6,
+     "decay": 0.9,
+     "prob": "$trig:probe_open > 0.5"
+    },
+    {
+     "op": "GEN_MEM",
+     "concept": "拒绝",
+     "val": 0.7,
+     "decay": 0.9,
+     "prob": "$trig:probe_refused > 0.5"
+    },
+    {
+     "op": "GEN_MEM",
+     "concept": "连通",
+     "val": 0.4,
+     "decay": 0.9,
+     "prob": "$trig:probe_reachable > 0.5"
+    },
+    {
+     "op": "GEN_MEM",
+     "concept": "盲区",
+     "val": 0.6,
+     "decay": 0.9,
+     "prob": "$trig:probe_dead > 0.5"
+    }
+   ]
+  },
+  {
+   "id": "probe_perceive",
+   "desc": "端点探测感知：引擎自探测白名单端点 → 全体神经元概念记忆（拒绝_<name> 等）",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "PROBE_SENSE",
+     "cond": "LEVEL == 7",
+     "decay": 0.98
+    }
+   ]
+  },
+  {
+   "id": "formula_verify",
+   "desc": "公式库验算：候选区 pending 公式 vs 当前库 verified 基准·多采样点等号验算·命中并入・纯验算不演化·每 1000 代一次",
+   "scope": "per_gen",
+   "steps": [
+    {
+     "op": "VERIFY_LIB",
+     "every": 1000
+    }
+   ]
+  },
+  {
+   "id": "code_exp_loop",
+   "desc": "代码学习环：读痕迹→执行决策代码→显著结果写回 code:exp（clamp0-1·decay0.8·门控）",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "MEASURE",
+     "var": "exp",
+     "source": [
+      "code:exp"
+     ]
+    },
+    {
+     "op": "EXEC_MEM",
+     "concept": "code:decision",
+     "var": "cd",
+     "rotate": 1
+    },
+    {
+     "op": "GEN_MEM",
+     "concept": "code:exp",
+     "val_expr": "min(1.0, max(0.0, $cd))",
+     "decay": 0.8,
+     "prob": "0.3",
+     "cond": "($cd > 0.0) * (abs($cd - 0.5) > 0.15)"
+    }
+   ]
+  },
+  {
+   "id": "cov_l1_witness",
+   "desc": "L1 兜底见证：低层单位感知 缺失:* 注入 → 沉淀固定疤痕概念 缺失:覆盖（机制伤痕生态可见·引擎覆盖检查交叉验证当前注册表后才报·陈旧诊断记忆不触发）",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "MEASURE",
+     "var": "cov",
+     "source": [
+      "缺失:规则",
+      "缺失:原语",
+      "缺失:词表",
+      "缺失:dec_lib",
+      "缺失:math_lib"
+     ]
+    },
+    {
+     "op": "GEN_MEM",
+     "concept": "缺失:覆盖",
+     "val_expr": "min(1.0, $cov)",
+     "decay": 0.8,
+     "prob": "0.1",
+     "cond": "$cov > 0.0"
+    }
+   ]
+  }
+ ]
+}

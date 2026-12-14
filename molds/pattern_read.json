@@ -1,0 +1,22 @@
+{
+ "key": "pattern_read",
+ "desc": "引擎模式「读取」：一个原语 + 不同概念参数 = 读不同对象（对象差异 = 参数·不是不同原语）",
+ "src": "代码库「读取」族模式归纳：74 个函数 / 1506 行 ⇒ 1 个模式",
+ "params": ["concept"],
+ "steps": [
+  {"op": "str_read", "concept": "$concept", "out_concept": "out:read", "out": "_n"}
+ ],
+ "verified": {
+  "case": "先 str_cat 写 out:demo=\"hello\"·再以 concept=out:demo 参数化读",
+  "got": 5,
+  "want": 5,
+  "ok": true
+ },
+ "note": [
+  "✅ 实测：`str_read` 的 `concept` **支持运行时形参替换**（传 $concept·规则给实参）",
+  "⇒ 一个原语 + 不同 concept = 读不同对象 ⇒ 「读取」模式成立",
+  "⚠ `file_read` 的 `name` **不支持**形参替换（实测传 $concept 读不到文件）",
+  "  ⇒ 文件路径类对象当前无法参数化；记忆概念类对象可以",
+  "⚠ 规则 step 只能用 step_field_type 表内字段名传参 ⇒ concept('s') 可用"
+ ]
+}

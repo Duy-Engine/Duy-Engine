@@ -1,0 +1,19 @@
+{
+ "key": "pattern_introspect",
+ "desc": "引擎模式「自省」：度量一个概念的强度（观测/统计/审计同一动作）",
+ "src": "代码库「自省」族模式归纳：13 个函数 / 282 行 ⇒ 1 个模式",
+ "params": [
+  "concept"
+ ],
+ "steps": [
+  {
+   "op": "measure",
+   "source": "$concept",
+   "out": "_m"
+  }
+ ],
+ "note": [
+  "measure 读的是 weight（带衰减）·不是 val——与 scale_mem 改的 val 是两回事",
+  "引擎无原生'统计'算子·measure 求和即最贴近的自省原语"
+ ]
+}

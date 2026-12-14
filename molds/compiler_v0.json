@@ -1,0 +1,27 @@
+{
+ "mold": "compiler_v0",
+ "skeleton": {
+  "key": "compiler_v0",
+  "scope": "per_unit",
+  "desc": "编译器 v0 骨架：源(src:expr)→PRIM:载荷(from_concept 元循环引用)→write_prim 自安装",
+  "ret": "_wp",
+  "steps": [
+   {
+    "op": "str_cat",
+    "a": "PRIM:{\"key\": \"ev_src\", \"scope\": \"per_unit\", \"ret\": \"_r\", \"steps\": [{\"op\": \"eval_expr\", \"from_concept\": \"src:expr\", \"out\": \"_r\"}]}",
+    "b": "",
+    "out_concept": "emit:prim"
+   },
+   {
+    "op": "write_prim",
+    "out": "_wp"
+   }
+  ]
+ },
+ "tests": [
+  {"mem": {"src:expr": "1+2*3"}, "eval": [{"from_concept": "src:expr", "x": 0, "equals": 7}]},
+  {"mem": {"src:expr": "(x+2)*(x+3)"}, "eval": [{"from_concept": "src:expr", "x": 2, "equals": 20}]},
+  {"mem": {"src:expr": "x*x"}, "eval": [{"from_concept": "src:expr", "x": 5, "equals": 25}]},
+  {"mem": {"src:expr": "(x+y)*(x-y)"}, "eval": [{"from_concept": "src:expr", "x": 5, "y": 3, "equals": 16}]}
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "key": "pattern_write",
+ "desc": "引擎模式「写入」：一个原语 + 不同参数 = 写不同概念/内容",
+ "src": "代码库「写入」族模式归纳：31 个函数 / 733 行 ⇒ 1 个模式",
+ "params": ["concept", "var"],
+ "steps": [
+  {"op": "str_cat", "a": "$var", "b": "", "out_concept": "$concept", "out": "_w1"}
+ ],
+ "verified": {
+  "case": "concept=out:w1 var=hello → 写后 str_read 读回长度",
+  "got": 5,
+  "want": 5,
+  "ok": true
+ },
+ "note": [
+  "✅ 实测：`str_cat` 的 `a` 与 **`out_concept`** 均支持形参替换",
+  "⇒ 一个原语 + concept/text 两参数 = 写任意概念、任意内容",
+  "参数用两个 's' 类字段：concept（写到哪）·var（写什么）",
+  "⚠ 数值写入走 `write_mem`（val 字段）·文本写入走 `str_cat`"
+ ]
+}

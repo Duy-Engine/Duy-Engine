@@ -1,0 +1,133 @@
+# 单元模块 duy.op_b（算子域 B 类·含外部出口/全局副作用算子的 .duy 形态集中文件）
+# 架构：与 duy/op.duy（A 类域）同范式·层级分文件——本文件组件步体含 B 类算子
+# （http_req/trig_set/ext_log/mem_parse/mem_exec/attack/unit_foreach/probe_sense/verify_lib/
+#   write_prim/write_rule/proc_run/seg_call/mem_del_if 全集 14·seg_call 封装 = one_gen.duy 6 壳）
+# 不封装：http_req/proc_run/ext_log（url/name 等文本字段不具名·外部出口无通用形参）·
+# remember/unit_add/cooc_code_decay（组合层指令·field 文本不具名或无参段算子·由组件步体直接使用）
+# 调用纪律：组件只调宿主算子；功能域文件经 call 调用本文件组件（call 单源 prim_find·传参数值通道）
+
+prim_key ATTACK_EXT
+prim_scope per_unit
+prim_ret _ah
+prim_param var str
+prim_param target str
+prim_param coef num
+prim_param cap num
+prim_param prob expr
+prim_param cond expr
+prim_param ext_log num
+# 对外攻击：代码值>0 → 按攻击目标目录消除外部威胁源
+cond src='$cond'
+prob src='$prob'
+read_var name='$var' out='_av'
+attack src='_av' target='$target' coef='$coef' cap='$cap' log='$ext_log' out='_ah'
+
+prim_key TRIGGER_FIRE
+prim_scope per_unit
+prim_ret _ts
+prim_param trig_out str
+prim_param val num
+prim_param val_expr expr
+prim_param concepts arr
+prim_param ratio num
+prim_param cond expr
+prim_param ext_log num
+# 外部触发器闭环：cond→置位 g_trig→确定性清除威胁（ext_log 计数）
+cond src='$cond'
+eval_expr src='$val_expr' fallback='$val' out='_t'
+trig_set name='$trig_out' src='_t' log='$ext_log' out='_ts'
+scale_mem concepts='$concepts' ratio='$ratio'
+
+prim_key PROBE_SENSE
+prim_scope per_unit
+prim_ret _ps
+prim_param decay num
+prim_param cond expr
+prim_param prob expr
+# 端点探测感知壳：占位原语，保持规则校验链路完整；端点探测本体由代级 world_io_pass 执行（白名单 probe_targets.json）
+cond src='$cond'
+prob src='$prob'
+probe_sense decay='$decay' out='_ps'
+
+prim_key VERIFY_LIB
+prim_scope per_gen
+prim_ret _vl
+prim_param every num
+# 公式库验算：历史库 pending 公式 vs 当前库 verified 基准·多采样点等号对比·命中并入（refs 多功能）·纯验算不演化
+verify_lib every='$every' out='_vl'
+
+prim_key WRITE_PRIM
+prim_scope per_unit
+prim_ret _wp
+prim_param cond expr
+prim_param prob expr
+# 自写原语：PRIM:{...} 设计记忆 → A类算子白名单校验 → 代末落盘 primitives.json + 热重载（哈希脏检+代冷却防反馈环）
+cond src='$cond'
+prob src='$prob'
+write_prim out='_wp'
+
+prim_key WRITE_RULE
+prim_scope per_unit
+prim_ret _wr
+prim_param cond expr
+prim_param prob expr
+# 自写规则：RULE:{...} 设计记忆 → 预检 → 代末落盘 brain_rules_engine.json + 热重载（按 id 替换/追加）
+cond src='$cond'
+prob src='$prob'
+write_rule out='_wr'
+
+prim_key PARSE_MEM
+prim_scope per_unit
+prim_param concept str
+prim_param prob expr
+prim_param cond expr
+# 可解析记忆：JSON:{...} 记忆 → $ 变量（结构化参数通道）
+cond src='$cond'
+prob src='$prob'
+mem_parse concept='$concept'
+
+prim_key EXEC_MEM
+prim_scope per_unit
+prim_ret $var
+prim_param concept str
+prim_param var str
+# 代码记忆执行：EXPR: 记忆解释执行 → $var
+# ⚠ 模板 log/rotate 形参已移除：ext_log/rotate 引用链不完整
+#（rule_num 无映射+VOP_MEM_EXEC 未绑 log 字段）→ 值恒 0 被静默丢弃（rotate 恒 false=
+# 「反位置垄断轮换」未生效）——移除后行为等价·恢复该功能需补全执行链实现
+mem_exec concept='$concept' out='$var'
+
+prim_key CLEAR_MEM_ALL
+prim_scope per_gen
+prim_ret _uf
+prim_param concepts arr
+prim_param ratio num
+prim_param prob expr
+prim_param cond expr
+# 生态级清除：全体单位 concepts val *= ratio（cond/prob 门控）
+cond src='$cond'
+prob src='$prob'
+unit_foreach kind='scale_mem' concepts='$concepts' ratio='$ratio' out='_uf'
+
+prim_key CLEANUP_EVOLVED
+prim_scope per_gen
+prim_phase pre_rules
+prim_param cond expr
+prim_ret _nd
+# 超长文本清理（pre_rules 阶段）：与 mech_cleanup_concepts 语义一致的纯 .duy 组件
+# 长阈取自 duy/params.duy 的 P_MEM_DEL_MAX_LEN（llm: 前缀条目超过该长度即删除）
+# max_len 走表达式求值（eval_toks 读局部槽）；精度契约 prim_precision 4（影子对拍容差 1e-4）
+# cond 形参 = 校验桩（规则层 pre_cond_v 消费·不进步体·非死形参）
+call prim='P_MEM_DEL_MAX_LEN' out='_mdl'
+mem_del_if prefix='llm:' max_len='_mdl' out='_nd'
+
+prim_key SENSE_OVERWRITE
+prim_scope per_unit
+prim_ret _so
+prim_param concept str
+prim_param val num
+prim_param cond expr
+# 感知条目原地覆盖（sense_overwrite() 单一源·免 erase+rebuild·O(1)）——感知沉淀的组件通路
+#（mech_coord_sense 同款语义：L 层感知条目每代刷新值·世界:系概念如 world:坐标）
+cond src='$cond'
+sense_overwrite concept='$concept' val='$val' out='_so'

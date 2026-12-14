@@ -1,0 +1,262 @@
+{
+ "rules": [
+
+  {
+   "id": "code_attack",
+   "desc": "对抗代码（红方·code:attack）：EXPR 代码值驱动单位自我制造威胁",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "EXEC_MEM",
+     "var": "ax",
+     "concept": "code:attack"
+    }
+   ]
+  },
+  {
+   "id": "code_trigger_clear",
+   "desc": "触发式清理：代码值超阈值 -> 确定性清除威胁（应激解除·非概率）",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "EXEC_MEM",
+     "concept": "code:clear",
+     "var": "cx"
+    }
+   ]
+  },
+  {
+   "id": "code_trigger_ext",
+   "desc": "外部触发器闭环：内部代码 EXPR 超阈值 + 外部触发器就绪 -> 触发外部触发器（置位 + 外部日志）-> 确定性清除威胁",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "EXEC_MEM",
+     "concept": "code:clear",
+     "var": "cx"
+    }
+   ]
+  },
+  {
+   "id": "code_trigger_cogn",
+   "desc": "认知代码：代码即认知（读取外部触发器状态）-> 行为由认知驱动——感知-认知-行为闭环",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "EXEC_MEM",
+     "concept": "code:cogn",
+     "var": "cx"
+    }
+   ]
+  },
+  {
+   "id": "code_cogn_log",
+   "desc": "认知记录：EXEC_MEM 认知动作写外部日志——无论值 0/1（关闭也被认知到·认知全谱系可观察）",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "EXEC_MEM",
+     "concept": "code:cogn",
+     "var": "cx"
+     
+    }
+   ]
+  },
+  {
+   "id": "probe_parse",
+   "desc": "连通性测试解析：外部探测器无 key 探测端点 -> trigger 分类状态（probe_open=200/probe_refused=401,403/probe_reachable=存活/probe_dead=超时不可达）-> 神经元解析为生态概念记忆（开放/拒绝/连通/盲区）",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "GEN_MEM",
+     "concept": "开放",
+     "val": 0.6,
+     "decay": 0.9,
+     "prob": "$trig:probe_open > 0.5"
+    },
+    {
+     "op": "GEN_MEM",
+     "concept": "拒绝",
+     "val": 0.7,
+     "decay": 0.9,
+     "prob": "$trig:probe_refused > 0.5"
+    },
+    {
+     "op": "GEN_MEM",
+     "concept": "连通",
+     "val": 0.4,
+     "decay": 0.9,
+     "prob": "$trig:probe_reachable > 0.5"
+    },
+    {
+     "op": "GEN_MEM",
+     "concept": "盲区",
+     "val": 0.6,
+     "decay": 0.9,
+     "prob": "$trig:probe_dead > 0.5"
+    }
+   ]
+  },
+  {
+   "id": "probe_perceive",
+   "desc": "端点探测感知：引擎自探测白名单端点 → 全体神经元概念记忆（拒绝_<name> 等）",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "PROBE_SENSE",
+     "cond": "LEVEL == 7",
+     "decay": 0.98
+    }
+   ]
+  },
+  {
+   "id": "formula_verify",
+   "desc": "公式库验算：候选区 pending 公式 vs 当前库 verified 基准·多采样点等号验算·命中并入・纯验算不演化·每 1000 代一次",
+   "scope": "per_gen",
+   "steps": [
+    {
+     "op": "VERIFY_LIB",
+     "every": 1000
+    }
+   ]
+  },
+  {
+   "id": "code_exp_loop",
+   "desc": "代码学习环：读痕迹→执行决策代码→显著结果写回 code:exp（clamp0-1·decay0.8·门控）",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "MEASURE",
+     "var": "exp",
+     "source": [
+      "code:exp"
+     ]
+    },
+    {
+     "op": "EXEC_MEM",
+     "concept": "code:decision",
+     "var": "cd"
+     
+    },
+    {
+     "op": "GEN_MEM",
+     "concept": "code:exp",
+     "val_expr": "min(1.0, max(0.0, $cd))",
+     "decay": 0.8,
+     "prob": "0.3",
+     "cond": "($cd > 0.0) * (abs($cd - 0.5) > 0.15)"
+    }
+   ]
+  },
+  {
+   "id": "cov_l1_witness",
+   "desc": "L1 兜底见证：低层单位感知 缺失:* 注入 → 沉淀固定疤痕概念 缺失:覆盖（机制伤痕生态可见·引擎覆盖检查交叉验证当前注册表后才报·陈旧诊断记忆不触发）",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "MEASURE",
+     "var": "cov",
+     "source": [
+      "缺失:规则",
+      "缺失:原语",
+      "缺失:词表",
+      "缺失:dec_lib",
+      "缺失:math_lib"
+     ]
+    },
+    {
+     "op": "GEN_MEM",
+     "concept": "缺失:覆盖",
+     "val_expr": "min(1.0, $cov)",
+     "decay": 0.8,
+     "prob": "0.1",
+     "cond": "($cov > 0.0)*(LEVEL<=2)"
+    }
+   ]
+  },
+  {
+   "id": "boot_load_call",
+   "scope": "per_unit",
+   "steps": [
+    {
+     "op": "boot_load"
+    }
+   ]
+  },
+
+
+  {
+   "id": "one_gen_forage",
+   "desc": "one_gen 编排：采集段（FORAGE 组件）",
+   "scope": "per_gen",
+   "steps": [
+    {
+     "op": "FORAGE",
+     "cond": "1"
+    }
+   ]
+  },
+
+  {
+   "id": "one_gen_cleanup_evolved",
+   "desc": "one_gen 编排：记忆清理（CLEANUP_EVOLVED 纯 .duy）",
+   "scope": "per_gen",
+   "steps": [
+    {
+     "op": "CLEANUP_EVOLVED",
+     "cond": "1"
+    }
+   ]
+  },
+  {
+   "id": "one_gen_ensembles",
+   "desc": "one_gen 编排：集群段（ENSEMBLES 组件）",
+   "scope": "per_gen",
+   "steps": [
+    {
+     "op": "ENSEMBLES",
+     "cond": "1"
+    }
+   ]
+  },
+  {
+   "id": "one_gen_layer",
+   "desc": "one_gen 编排：层级调制段（LAYER 组件）",
+   "scope": "per_gen",
+   "steps": [
+    {
+     "op": "LAYER",
+     "cond": "1"
+    }
+   ]
+  },
+  {
+   "id": "one_gen_sense",
+   "desc": "one_gen 编排：空间坐标识别段（SENSE 组件）",
+   "scope": "per_gen",
+   "steps": [
+    {
+     "op": "SENSE",
+     "cond": "1"
+    }
+   ]
+  },
+
+  {
+   "id": "one_gen_adv",
+   "desc": "one_gen 编排：adv 库维护（ADV_MAINT 组件）",
+   "scope": "per_gen",
+   "steps": [
+    {
+     "op": "ADV_MAINT",
+     "cond": "1"
+    }
+   ]
+  },
+  {"id": "self_sense", "desc": "感知环自省（SELF_SENSE·prim_run once 引擎级一次·首到单位导出在役组件定义）", "scope": "per_unit", "steps": [{"op": "SELF_SENSE"}]},
+  {"id": "one_gen_pipe", "desc": "one_gen 编排：养分管道段（MECH_PIPE 组件）", "scope": "per_gen", "steps": [{"op": "MECH_PIPE", "cond": "1"}]},
+  {"id": "health_instr", "desc": "观测域：指令检测采样（INSTR_PROBE·per_gen·instr_read 总步数落 knowledge）", "scope": "per_gen", "steps": [{"op": "INSTR_PROBE", "cond": "1"}]},
+  {"id": "src_feed", "desc": "源码感知喂（SRC_FEED·per_unit once·首到单位读取 dist/ 下源码副本全文 → src:* 概念 text 记忆）", "scope": "per_unit", "steps": [{"op": "SRC_FEED", "cond": "1"}]},
+  {"id": "obs_breathe", "desc": "观测面呼吸双态轮转（OBS_BREATHE·per_gen unit_foreach·每单位 obs_predict + obs_consolidate 两步·预测学习 ⇄ 归纳淘汰）", "scope": "per_gen", "steps": [{"op": "OBS_BREATHE", "cond": "1"}]}
+ ]
+}

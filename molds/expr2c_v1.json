@@ -1,0 +1,34 @@
+{
+  "mold": "expr2c_v1",
+  "desc": "表达式转译器（表达式 → C 源码文本）。骨架给出 C 模板常量（变体不会创造新字符串·只能重组结构），测试按片段包含判分——命中者即能把 src:expr 装配成可编译 C 源码的转译器",
+  "skeleton": {
+    "key": "expr2c",
+    "scope": "per_unit",
+    "ret": "_r3",
+    "steps": [
+      { "op": "str_read", "concept": "src:expr", "out_concept": "work:body", "out": "_r1" },
+      { "op": "str_cat", "a": "#include <stdio.h>\n#include <math.h>\n#include <stdlib.h>\nint main(int argc,char**argv){double x=(argc>1)?atof(argv[1]):0.0;printf(\"%g\\n\",(double)(", "from_b": "work:body", "out_concept": "work:p1", "out": "_r2" },
+      { "op": "str_cat", "from_a": "work:p1", "b": "));return 0;}\n", "out_concept": "emit:c", "out": "_r3" }
+    ]
+  },
+  "tests": [
+    {
+      "mem": { "src:expr": "(x+2)*(x+3)" },
+      "expect": [
+        { "concept": "emit:c", "contains": ["#include <stdio.h>", "#include <math.h>", "int main", "(x+2)*(x+3)", "printf", "return 0;"] }
+      ]
+    },
+    {
+      "mem": { "src:expr": "sqrt(x)+floor(x)" },
+      "expect": [
+        { "concept": "emit:c", "contains": ["#include <math.h>", "sqrt(x)+floor(x)", "printf", "return 0;"] }
+      ]
+    },
+    {
+      "mem": { "src:expr": "min(x,7)*max(x,1)" },
+      "expect": [
+        { "concept": "emit:c", "contains": ["min(x,7)*max(x,1)", "printf", "return 0;"] }
+      ]
+    }
+  ]
+}

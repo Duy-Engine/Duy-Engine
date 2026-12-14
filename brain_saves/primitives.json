@@ -1,0 +1,411 @@
+{
+  "primitives": {
+    "ATTACK_EXT": {
+      "scope": "per_unit",
+      "ret": "_ah",
+      "params": {
+        "var": "str",
+        "target": "str",
+        "coef": "num",
+        "cap": "num",
+        "prob": "expr",
+        "cond": "expr",
+        "ext_log": "num"
+      },
+      "steps": [
+        {
+          "op": "cond",
+          "src": "$cond"
+        },
+        {
+          "op": "prob",
+          "src": "$prob"
+        },
+        {
+          "op": "read_var",
+          "name": "$var",
+          "out": "_av"
+        },
+        {
+          "op": "attack",
+          "src": "_av",
+          "target": "$target",
+          "coef": "$coef",
+          "cap": "$cap",
+          "log": "$ext_log",
+          "out": "_ah"
+        }
+      ],
+      "desc": "对外攻击：代码值>0 → 按攻击目标目录消除外部威胁源"
+    },
+    "BOOST_PROB": {
+      "scope": "per_unit",
+      "ret": "$var",
+      "params": {
+        "var": "str",
+        "boost_var": "str",
+        "base": "expr",
+        "gain": "expr",
+        "cap": "num"
+      },
+      "steps": [
+        {
+          "op": "eval_expr",
+          "src": "$base",
+          "fallback": "0",
+          "out": "_b"
+        },
+        {
+          "op": "eval_expr",
+          "src": "$gain",
+          "fallback": "0",
+          "out": "_g"
+        },
+        {
+          "op": "eval_expr",
+          "src": "min(max(0,_b+$boost_var*_g),$cap)",
+          "out": "$var"
+        }
+      ],
+      "desc": "概率合成：$var = clamp(base + $boost_var * gain, 0, cap)"
+    },
+    "CLEAR_MEM": {
+      "scope": "per_unit",
+      "ret": "_sm",
+      "params": {
+        "concepts": "arr",
+        "ratio": "num",
+        "prob": "expr",
+        "cond": "expr"
+      },
+      "steps": [
+        {
+          "op": "cond",
+          "src": "$cond"
+        },
+        {
+          "op": "prob",
+          "src": "$prob"
+        },
+        {
+          "op": "scale_mem",
+          "concepts": "$concepts",
+          "ratio": "$ratio",
+          "fast_count": 1,
+          "out": "_sm"
+        }
+      ],
+      "desc": "清除自身威胁记忆：concepts val *= ratio（cond/prob 门控）"
+    },
+    "CLEAR_MEM_ALL": {
+      "scope": "per_gen",
+      "ret": "_uf",
+      "params": {
+        "concepts": "arr",
+        "ratio": "num",
+        "prob": "expr",
+        "cond": "expr"
+      },
+      "steps": [
+        {
+          "op": "cond",
+          "src": "$cond"
+        },
+        {
+          "op": "prob",
+          "src": "$prob"
+        },
+        {
+          "op": "unit_foreach",
+          "kind": "scale_mem",
+          "concepts": "$concepts",
+          "ratio": "$ratio",
+          "out": "_uf"
+        }
+      ],
+      "desc": "生态级清除：全体单位 concepts val *= ratio（cond/prob 门控）"
+    },
+    "EXEC_MEM": {
+      "scope": "per_unit",
+      "ret": "$var",
+      "params": {
+        "concept": "str",
+        "var": "str",
+        "ext_log": "num",
+        "rotate": "num"
+      },
+      "steps": [
+        {
+          "op": "mem_exec",
+          "concept": "$concept",
+          "out": "$var",
+          "log": "$ext_log",
+          "rotate": "$rotate"
+        }
+      ],
+      "desc": "代码记忆执行：EXPR: 记忆解释执行 → $var（ext_log 写认知记录）"
+    },
+    "GEN_MEM": {
+      "scope": "per_unit",
+      "ret": "_wm",
+      "params": {
+        "concept": "str",
+        "val": "num",
+        "decay": "num",
+        "val_expr": "expr",
+        "prob": "expr",
+        "cond": "expr"
+      },
+      "steps": [
+        {
+          "op": "cond",
+          "src": "$cond"
+        },
+        {
+          "op": "prob",
+          "src": "$prob"
+        },
+        {
+          "op": "eval_expr",
+          "src": "$val_expr",
+          "fallback": "$val",
+          "out": "_v"
+        },
+        {
+          "op": "write_mem",
+          "type": "knowledge",
+          "concept": "$concept",
+          "val": "$_v",
+          "decay": "$decay",
+          "out": "_wm"
+        }
+      ],
+      "desc": "生成记忆（cond 通过→prob 门控→val/val_expr 求值写入 knowledge）"
+    },
+    "MEASURE": {
+      "scope": "per_unit",
+      "ret": "$var",
+      "params": {
+        "var": "str",
+        "source": "arr"
+      },
+      "steps": [
+        {
+          "op": "measure",
+          "source": "$source",
+          "out": "$var"
+        }
+      ],
+      "desc": "感知：source 概念记忆权重和 → $var"
+    },
+    "MEASURE_ALIGN": {
+      "scope": "per_gen",
+      "params": {
+        "radius": "num"
+      },
+      "steps": [
+        {
+          "op": "measure_align",
+          "radius": "$radius"
+        }
+      ],
+      "desc": "坐标符合率：与安全坐标距离 < radius 的存活单位占比 → ALIGN_RATE"
+    },
+    "PARSE_MEM": {
+      "scope": "per_unit",
+      "params": {
+        "concept": "str",
+        "prob": "expr",
+        "cond": "expr"
+      },
+      "steps": [
+        {
+          "op": "cond",
+          "src": "$cond"
+        },
+        {
+          "op": "prob",
+          "src": "$prob"
+        },
+        {
+          "op": "mem_parse",
+          "concept": "$concept"
+        }
+      ],
+      "desc": "可解析记忆：JSON:{...} 记忆 → $ 变量（结构化参数通道）"
+    },
+    "PROBE_SENSE": {
+      "scope": "per_unit",
+      "ret": "_ps",
+      "params": {
+        "decay": "num",
+        "cond": "expr",
+        "prob": "expr"
+      },
+      "steps": [
+        {
+          "op": "cond",
+          "src": "$cond"
+        },
+        {
+          "op": "prob",
+          "src": "$prob"
+        },
+        {
+          "op": "probe_sense",
+          "decay": "$decay",
+          "out": "_ps"
+        }
+      ],
+      "desc": "端点探测感知壳：占位原语，对应规则探针；端点探测本体由代级 world_io_pass 执行（白名单 probe_targets.json）"
+    },
+    "TRIGGER_FIRE": {
+      "scope": "per_unit",
+      "ret": "_ts",
+      "params": {
+        "trig_out": "str",
+        "val": "num",
+        "val_expr": "expr",
+        "concepts": "arr",
+        "ratio": "num",
+        "cond": "expr",
+        "ext_log": "num"
+      },
+      "steps": [
+        {
+          "op": "cond",
+          "src": "$cond"
+        },
+        {
+          "op": "eval_expr",
+          "src": "$val_expr",
+          "fallback": "$val",
+          "out": "_t"
+        },
+        {
+          "op": "trig_set",
+          "name": "$trig_out",
+          "src": "_t",
+          "log": "$ext_log",
+          "out": "_ts"
+        },
+        {
+          "op": "scale_mem",
+          "concepts": "$concepts",
+          "ratio": "$ratio"
+        }
+      ],
+      "desc": "外部触发器闭环：cond→置位 g_trig→确定性清除威胁（ext_log 计数）"
+    },
+    "VERIFY_LIB": {
+      "scope": "per_gen",
+      "ret": "_vl",
+      "params": {
+        "every": "num"
+      },
+      "steps": [
+        {
+          "op": "verify_lib",
+          "every": "$every",
+          "out": "_vl"
+        }
+      ],
+      "desc": "公式库验算：候选区 pending 公式 vs 当前库 verified 基准·多采样点等号对比·命中并入·纯验算不演化"
+    },
+    "WRITE_PRIM": {
+      "scope": "per_unit",
+      "ret": "_wp",
+      "params": {
+        "cond": "expr",
+        "prob": "expr"
+      },
+      "steps": [
+        {
+          "op": "cond",
+          "src": "$cond"
+        },
+        {
+          "op": "prob",
+          "src": "$prob"
+        },
+        {
+          "op": "write_prim",
+          "out": "_wp"
+        }
+      ],
+      "desc": "自写原语：PRIM:{...} 设计记忆 → A 类算子白名单校验 → 代末落盘 primitives.json + 热重载（哈希脏检 + 代冷却防反馈环）"
+    },
+    "WRITE_RULE": {
+      "scope": "per_unit",
+      "ret": "_wr",
+      "params": {
+        "cond": "expr",
+        "prob": "expr"
+      },
+      "steps": [
+        {
+          "op": "cond",
+          "src": "$cond"
+        },
+        {
+          "op": "prob",
+          "src": "$prob"
+        },
+        {
+          "op": "write_rule",
+          "out": "_wr"
+        }
+      ],
+      "desc": "自写规则：RULE:{...} 设计记忆 → 预检 → 代末落盘 brain_rules_engine.json + 热重载（按 id 替换/追加）"
+    },
+    "boot_load": {
+      "key": "boot_load",
+      "scope": "per_unit",
+      "ret": "_pp",
+      "params": {},
+      "desc": "自举种子：编译对象 .duy → 公共工作池 boot.duy（存在性门·零记忆写入）",
+      "steps": [
+        {
+          "op": "pool_get",
+          "k": "boot.duy",
+          "out": "_pg"
+        },
+        {
+          "op": "cond",
+          "src": "(0-$_pg)"
+        },
+        {
+          "op": "str_cat",
+          "a": "prim_key compiled_boot\nprim_scope per_unit\nprim_ret _wp\nonce name=s_done out=_sd\npool_get k=boot.duy ro=0 out=_pg\ncond src=$_pg\neval_expr src=0 out=_open\neval_expr src=0 out=_fst\neval_expr src=0 out=_dn0\nwhile until=_dn0>0\nbody_open\nstr_chr n=10 ro=2\nstr_find ra=0 rb=2 out=_nl\nif cond=$_nl<0\nbody_open\nstr_len ra=0 out=_nl\nbody_close\nstr_slice ra=0 start=0 len=$_nl ro=1\nstr_sub ra=0 start=($_nl+1) ro=0\nstr_len ra=1 out=_ll\nif cond=$_ll>0\nbody_open\nstr_chr n=39 ro=2\nstr_find ra=1 a=' ' out=_sp1\nif cond=$_sp1<0\nbody_open\nstr_slice ra=1 start=0 len=$_ll ro=7\nstr_cat ro=3\nbody_close\nif cond=$_sp1>=0\nbody_open\nstr_slice ra=1 start=0 len=$_sp1 ro=7\nstr_sub ra=1 start=($_sp1+1) ro=3\nbody_close\nstr_eq ra=7 a=body_open out=_bo\nstr_eq ra=7 a=body_close out=_bc\nstr_eq ra=7 a=prim_key out=_pk\nstr_eq ra=7 a=prim_scope out=_ps\nstr_eq ra=7 a=prim_ret out=_pr\nif cond=$_bo>0\nbody_open\nstr_cat ra=4 b=',\"body\":[' ro=4\neval_expr src=0 out=_open\neval_expr src=0 out=_fst\nbody_close\nif cond=$_bc>0\nbody_open\nif cond=$_open>0\nbody_open\nstr_cat ra=4 b=} ro=4\nbody_close\nstr_cat ra=4 b=]} ro=4\n",
+          "b": "",
+          "ro": 4
+        },
+        {
+          "op": "str_cat",
+          "ra": 4,
+          "b": "eval_expr src=0 out=_open\neval_expr src=1 out=_fst\nbody_close\nif cond=$_pk>0\nbody_open\nstr_st reg=3 out_concept=work:p_key out=_sv\nbody_close\nif cond=$_ps>0\nbody_open\nstr_st reg=3 out_concept=work:p_scope out=_sv\nbody_close\nif cond=$_pr>0\nbody_open\nstr_st reg=3 out_concept=work:p_ret out=_sv\nbody_close\nif cond=($_bo+$_bc+$_pk+$_ps+$_pr)<1\nbody_open\nif cond=$_open>0\nbody_open\nstr_cat ra=4 b=} ro=4\nbody_close\nif cond=$_fst>0\nbody_open\nstr_cat ra=4 b=, ro=4\nbody_close\nstr_cat ra=4 b='{\"op\":\"' ro=4\nstr_cat ra=4 rb=7 ro=4\nstr_cat ra=4 b='\"' ro=4\nstr_len ra=3 out=_rl3\nif cond=$_rl3>0\nbody_open\neval_expr src=0 out=_dn3\nwhile until=_dn3>0\nbody_open\nstr_find ra=3 a=' ' out=_sp\nif cond=$_sp<0\nbody_open\nstr_len ra=3 out=_sp\nbody_close\nstr_find ra=3 rb=2 out=_q1\nif cond=(($_q1+1)*($_sp-$_q1))>0\nbody_open\nstr_slice ra=3 start=0 len=$_q1 ro=7\nstr_find ra=7 a== out=_eq\nstr_slice ra=7 start=0 len=$_eq ro=5\nstr_sub ra=3 start=($_q1+1) ro=3\nstr_find ra=3 rb=2 out=_q2\nif cond=$_q2<0\nbody_open\nstr_len ra=3 out=_q2\nbody_close\nstr_slice ra=3 start=0 len=$_q2 ro=6\nstr_sub ra=3 start=($_q2+2) ro=3\n",
+          "ro": 4
+        },
+        {
+          "op": "str_cat",
+          "ra": 4,
+          "b": "body_close\nif cond=(($_q1+1)*($_sp-$_q1))<1\nbody_open\nstr_slice ra=3 start=0 len=$_sp ro=7\nstr_sub ra=3 start=($_sp+1) ro=3\nstr_find ra=7 a== out=_eq\nstr_slice ra=7 start=0 len=$_eq ro=5\nstr_sub ra=7 start=($_eq+1) ro=6\nbody_close\nstr_esc ra=6 ro=6\nstr_cat ra=4 b=, ro=4\nstr_cat ra=4 b='\"' ro=4\nstr_cat ra=4 rb=5 ro=4\nstr_cat ra=4 b='\":\"' ro=4\nstr_cat ra=4 rb=6 ro=4\nstr_cat ra=4 b='\"' ro=4\nstr_len ra=3 out=_rl3\nif cond=$_rl3<1\nbody_open\neval_expr src=1 out=_dn3\nbody_close\nbody_close\nbody_close\neval_expr src=1 out=_open\neval_expr src=1 out=_fst\nbody_close\nbody_close\nstr_len ra=0 out=_rl0\nif cond=$_rl0<1\nbody_open\neval_expr src=1 out=_dn0\nbody_close\nbody_close\nif cond=$_open>0\nbody_open\nstr_cat ra=4 b=} ro=4\nbody_close\nstr_cat a='PRIM:{\"key\":\"' ro=2\nstr_cat ra=2 from_b=work:p_key ro=2\nstr_cat ra=2 b='\",\"scope\":\"' ro=2\nstr_cat ra=2 from_b=work:p_scope ro=2\nstr_cat ra=2 b='\",\"ret\":\"' ro=2\nstr_cat ra=2 from_b=work:p_ret ro=2\nstr_cat ra=2 b='\",\"params\":{},\"steps\":[' ro=2\nstr_cat ra=2 rb=4 ro=4\nstr_cat ra=4 b=]} ro=4\nstr_st reg=4 out_concept=work:prim_payload out=_pp\n",
+          "ro": 4
+        },
+        {
+          "op": "str_cat",
+          "ra": 4,
+          "b": "write_prim out=_wp\n\n",
+          "ro": 4
+        },
+        {
+          "op": "pool_put",
+          "k": "boot.duy",
+          "ra": 4,
+          "out": "_pp"
+        }
+      ],
+      "run": "every500"
+    }
+  }
+}

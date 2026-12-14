@@ -1,0 +1,40 @@
+{
+  "_note": "任务编排器声明表：每个任务在 gen % every == phase 时执行，表项顺序即执行顺序。",
+  "tasks": [
+    {
+      "name": "cooc_code_flush",
+      "every": 1,
+      "phase": 0
+    },
+    {
+      "name": "selfwrite_settle",
+      "every": 1,
+      "phase": 0
+    },
+    {
+      "name": "cache_guard_coverage_check",
+      "every": 500,
+      "phase": 167
+    },
+    {
+      "name": "dec_lib_collect",
+      "every": 500,
+      "phase": 334
+    },
+    {
+      "name": "dmut_tick",
+      "every": 20,
+      "phase": 0
+    },
+    {
+      "name": "text_distill_pass",
+      "every": 1,
+      "phase": 0
+    },
+    {
+      "name": "concept_cluster_pass",
+      "every": 1,
+      "phase": 0
+    }
+  ]
+}

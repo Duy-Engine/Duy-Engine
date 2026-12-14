@@ -1,0 +1,22 @@
+{
+ "key": "pattern_judge",
+ "desc": "引擎模式「判定」：判定式存于记忆·原语只负责求值（判定差异 = 概念参数）",
+ "src": "代码库「判定」族模式归纳：44 个函数 / 1249 行 ⇒ 1 个模式",
+ "params": ["concept"],
+ "steps": [
+  {"op": "parse_expr", "from_concept": "$concept", "out": "_v"}
+ ],
+ "verified": {
+  "case": "概念 out:j1 存 \"5>3\"·parse_expr from_concept=$concept 求值",
+  "got": 1,
+  "want": 1,
+  "ok": true
+ },
+ "note": [
+  "✅ 实测：`parse_expr` 的 `from_concept` **支持形参替换**",
+  "⇒ 判定逻辑整体存在记忆里 ⇒ 一个原语 + 不同概念 = 不同判定",
+  "🔴 **易错**：`from_concept` 是 **parse_expr** 的字段·不是 eval_expr 的——",
+  "   `eval_expr` 编译期只处理 `src`（brain_words.cpp:1728）·写 from_concept 会被忽略 ⇒ 静默得 0",
+  "⇒ 元循环取指（从记忆取表达式再求值）一律用 parse_expr"
+ ]
+}

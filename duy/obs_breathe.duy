@@ -1,0 +1,33 @@
+# 单元模块 duy.obs_breathe（观测域·观测面呼吸双态轮转）
+# 功能：OBS_BREATHE——每单位「预测学习 ⇄ 归纳淘汰」两态轮转（避免观测面每代整桶清空）
+# 契约：观测面不得整桶清空——那会造成单代集中释放几十 MB（ws 断崖）且该单位当轮 surv.empty() 早退（预测停摆）
+# 双态语义：
+#   预测学习期（obs_phase=0）——吸入观测对象、做预测学习；满了 ⇒ 由 obs_predict 置入归纳期
+#   归纳期    （obs_phase=1）——只出不进（C++ 插入侧有门禁），逐代随机淘汰一段，归零 ⇒ 转回学习期
+# 设计要点：
+#   · 每单位两步（obs_predict + obs_consolidate）· per_gen + unit_foreach（不是 per_unit——避免 N 次组件调用）
+#   · 阈值/速率**全部由本组件算**（按层：预算 = OBS_BUDGET_BASE << level，下限 48 护栏）⇒ 可热重载·可演化
+#   · 淘汰用随机起点（不按 pred_inds 权重——学习成果 pred_inds 始终保留，归纳只换观测面）
+#   · 相位 per_unit 独立（错峰）：避免全生态同时停止预测
+
+# ⚠ 必带 prim_ret：obs_predict/obs_consolidate 属写类算子（改本单位观测面）→ 缺 ret 会让整件拒载
+#   （缺 ret ⇒ 组件不在役 ⇒ 引用它的规则拒装）
+
+prim_key OBS_BREATHE
+# 观测面呼吸双态轮转：每单位「预测学习 ⇄ 归纳淘汰」两步（obs_predict + obs_consolidate）
+prim_scope per_gen
+prim_param cond expr
+prim_ret _left
+cond src='$cond'
+# 参数代级取一次（循环外）——机制数值不钉字面量，全部来自 duy/params.duy
+call prim='P_OBS_BUDGET_BASE' out='_base'
+call prim='P_OBS_BUDGET_FLOOR' out='_floor'
+call prim='P_OBS_CONSOLIDATE_RATE' out='_rate'
+unit_foreach out='_left'
+body_open
+ unit_get field='level' out='_lv'
+ eval_expr src='_base*(2^_lv)' out='_lim'
+ eval_expr src='max(_floor,_lim)' out='_cap'
+ obs_predict src='_cap' out='_sz'
+ obs_consolidate src='_rate' out='_rest'
+body_close

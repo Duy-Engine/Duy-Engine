@@ -1,0 +1,20 @@
+{
+ "key": "pattern_eval",
+ "desc": "引擎模式「求值」：对记忆里的表达式求值（计算/重算/评分同一动作）",
+ "src": "代码库「求值」族模式归纳：23 个函数 / 574 行 ⇒ 1 个模式",
+ "params": [
+  "concept"
+ ],
+ "steps": [
+  {
+   "op": "parse_expr",
+   "from_concept": "$concept",
+   "out": "_v"
+  }
+ ],
+ "note": [
+  "与 pattern_judge 同构（都是 parse_expr from_concept）·语义差别在**怎么用结果**：",
+  "  judge 取真值做分支·eval 取数值做计算 ⇒ 引擎层面是同一个动作的不同用途",
+  "⚠ 因此本模具可与 judge 合并·保留是为了保持模式分类便于统计"
+ ]
+}

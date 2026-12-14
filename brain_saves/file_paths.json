@@ -1,0 +1,1 @@
+{ "roots": [ { "path": "dist", "write": 1 }, { "path": "brain_ready", "write": 0 }, { "path": "duy", "write": 1 } ] }

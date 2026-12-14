@@ -1,0 +1,107 @@
+{
+ "mold": "lookup_v1",
+ "desc": "引擎功能新语言化第一步：vm_loc_get/eval_var 的共同核心「strip $ + 查表」。C++ 原型：eval_var（$ 前缀 strip → vars 表）与 vm_loc_get（_ 槽线性查找·缺省 0）。编码约定：$ 前缀 = 名字+1000（如 $_slot_3 → 1003）·strip 后查键表·未命中返回 0",
+ "skeleton": {
+  "key": "lookup_lang",
+  "scope": "per_unit",
+  "ret": "_rs",
+  "steps": [
+   {
+    "op": "parse_expr",
+    "out": "_n",
+    "from_concept": "src:name"
+   },
+   {
+    "op": "eval_expr",
+    "src": "0",
+    "out": "_k0"
+   },
+   {
+    "op": "eval_expr",
+    "src": "1",
+    "out": "_k1"
+   },
+   {
+    "op": "eval_expr",
+    "src": "2",
+    "out": "_k2"
+   },
+   {
+    "op": "eval_expr",
+    "src": "3",
+    "out": "_k3"
+   },
+   {
+    "op": "eval_expr",
+    "src": "10",
+    "out": "_v0"
+   },
+   {
+    "op": "eval_expr",
+    "src": "20",
+    "out": "_v1"
+   },
+   {
+    "op": "eval_expr",
+    "src": "30",
+    "out": "_v2"
+   },
+   {
+    "op": "eval_expr",
+    "src": "42",
+    "out": "_v3"
+   },
+   {
+    "op": "eval_expr",
+    "src": "$_n-(min(1,floor($_n/1000)))*1000",
+    "out": "_bare"
+   },
+   {
+    "op": "eval_expr",
+    "src": "(1-min(1,abs($_bare-$_k0)))*$_v0+(1-min(1,abs($_bare-$_k1)))*$_v1+(1-min(1,abs($_bare-$_k2)))*$_v2+(1-min(1,abs($_bare-$_k3)))*$_v3",
+    "out": "_r"
+   },
+   {
+    "op": "str_num",
+    "n": "(0+$_r)",
+    "out_concept": "emit:val",
+    "out": "_rs"
+   }
+  ]
+ },
+ "tests": [
+  {
+   "mem": {
+    "src:name": "3"
+   },
+   "expect": [
+    {
+     "concept": "emit:val",
+     "equals": "42"
+    }
+   ]
+  },
+  {
+   "mem": {
+    "src:name": "1003"
+   },
+   "expect": [
+    {
+     "concept": "emit:val",
+     "equals": "42"
+    }
+   ]
+  },
+  {
+   "mem": {
+    "src:name": "9"
+   },
+   "expect": [
+    {
+     "concept": "emit:val",
+     "equals": "0"
+    }
+   ]
+  }
+ ]
+}

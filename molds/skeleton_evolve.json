@@ -1,0 +1,23 @@
+{
+ "key": "skeleton_evolve",
+ "desc": "骨架：让**引擎自己**装出演化原语（走 write_prim·不手工改 primitives.json）",
+ "insight": "设计思路：手写精确 steps 再装载只是语法翻译，应由引擎自己装载演化原语。正确做法：只给**意图/模板**·由引擎实例化并自写装载。",
+ "params": {"concepts": "arr", "ratio": "num"},
+ "steps": [
+  {"op": "str_cat",
+   "a": "PRIM:{\"key\": \"evolve_demo\", \"scope\": \"per_unit\", \"ret\": \"_t\", \"params\": {\"concepts\": \"arr\", \"ratio\": \"num\"}, \"steps\": [{\"op\": \"scale_mem\", \"concepts\": \"$concepts\", \"ratio\": \"$ratio\", \"out\": \"_t\"}], \"desc\": \"演化模式：按比率缩放记忆（引擎自写产出）\"}",
+   "b": "", "out_concept": "emit:evolve", "out": "_c"},
+  {"op": "write_prim", "out": "_n"}
+ ],
+ "rule_example": {"op": "EV_SELFWRITE", "concepts": ["out:e1"], "ratio": 0.5},
+ "verified": {
+  "log": "[selfwrite] 引擎自写原语 'evolve_demo' 落盘→热重载",
+  "installed": true,
+  "note": "$ratio 在自写时被**实例化为 \"0.5\"**（规则实参代入载荷）⇒ 一个骨架 + 不同实参 = 引擎装出不同原语"
+ },
+ "note": [
+  "🔴 **绕开「数组字段」限制·无需改引擎**：原语模板里**不能写数组字面量**（装载期只认 NUM/STR·`[\"x\"]` 会报 `steps 字段 'concepts' 类型非法`）；但可以写 **`$param` 引用**（如 `concepts: \"$concepts\"`）·由**规则传数组** ⇒ 合法。",
+  "⚠ 字段名必须一致：params / 载荷里的引用 / 规则传参 三处都要用 `concepts`（'a' 类）·写成 `concept`（'s' 类）会因类型不符被拒。",
+  "⇒ 这条同时解决了「演化模式用不了 scale_mem」和「要不要改引擎」两个问题。"
+ ]
+}

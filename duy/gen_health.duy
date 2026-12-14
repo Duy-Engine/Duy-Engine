@@ -1,0 +1,21 @@
+# 单元模块 duy.gen_health（观测域·instr 设施的 .duy 通路——引擎自身重构链 refactor 喂入）
+# 功能：INSTR_PROBE——指令检测采样（instr_read 总步数 → knowledge 落库·观测面可见）
+# 层级：功能（组件）→ 模块（本文件）→ 框架；调用纪律：组件只调宿主算子
+
+# 单元模块 duy.gen_health（观测域·instr 设施的 .duy 通路——引擎自身重构链 refactor 喂入）
+# 功能：INSTR_PROBE——指令检测采样（instr_read 总步数 → knowledge 落库·观测面可见）
+# 层级：功能（组件）→ 模块（本文件）→ 框架；调用纪律：组件只调宿主算子
+
+# 单元模块 duy.gen_health（观测域·instr 设施的 .duy 通路——引擎自身重构链 refactor 喂入）
+# 功能：INSTR_PROBE——指令检测采样（instr_read 总步数回执·每 200 代一次）
+# 约束：per_gen 语境无单位（exec_gen_step u=nullptr）——组件内禁单位算子（write_mem/measure 等·
+#   触发即空指针崩——本组件 write_mem 崩溃实录已验证）——观测读数走 instr ? 命令面
+# 层级：功能（组件）→ 模块（本文件）→ 框架；调用纪律：组件只调宿主算子
+
+prim_key INSTR_PROBE
+prim_scope per_gen
+prim_run every200
+prim_param cond expr
+prim_ret _ir
+cond src='$cond'
+instr_read out='_ir'

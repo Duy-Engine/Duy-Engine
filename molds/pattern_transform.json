@@ -1,0 +1,23 @@
+{
+ "key": "pattern_transform",
+ "desc": "引擎模式「变换」：对文本记忆做截取/归一（解析/序列化同一动作）",
+ "src": "代码库「变换」族模式归纳：25 个函数 / 689 行 ⇒ 1 个模式",
+ "params": [
+  "concept",
+  "ratio"
+ ],
+ "steps": [
+  {
+   "op": "str_sub",
+   "from_concept": "$concept",
+   "start": "$ratio",
+   "len": "0",
+   "out_concept": "out:t",
+   "out": "_n"
+  }
+ ],
+ "note": [
+  "start 用 ratio 借用（'n' 类字段）承载起始下标",
+  "len=0 表示截到末尾（引擎口径）"
+ ]
+}

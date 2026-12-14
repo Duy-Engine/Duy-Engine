@@ -1,0 +1,22 @@
+# code_lib.txt — 决策表达式样例库
+# 文法：算术 + - * / % ^ · min/max · sqrt/abs/exp/log/sin/cos/floor · 比较 > < == != · 变量 ENERGY / METAB
+# 每行以 EXPR: 开头；# 开头为注释行
+
+EXPR:ENERGY / (METAB + 1)
+EXPR:min(max(0, ENERGY - METAB * 2), 100)
+EXPR:ENERGY - METAB
+EXPR:(ENERGY > METAB * 2) * (ENERGY - METAB * 2)
+EXPR:ENERGY * 0.5 + METAB * 0.5
+EXPR:(ENERGY - METAB) / (ENERGY + METAB + 1)
+EXPR:min(ENERGY / (METAB + 1), ENERGY / 10)
+EXPR:sqrt(ENERGY * METAB + 1)
+EXPR:abs(ENERGY - METAB * 1.5)
+EXPR:log(ENERGY + 1) * (METAB + 1)
+EXPR:(ENERGY > METAB * 3) * sqrt(ENERGY + 1) + (METAB * 3 > ENERGY) * log(ENERGY + 1)
+EXPR:max(0, min(100, ENERGY - METAB * 2)) * (ENERGY / (ENERGY + METAB + 1))
+
+# 补充样例
+EXPR:x * (1.0 - y)
+EXPR:x * 0.5 + y
+EXPR:min(1, max(0, exp((0 - x) * y)))
+EXPR:x * exp(0 - y)

@@ -1,0 +1,91 @@
+{
+ "mold": "compiler_v3",
+ "skeleton": {
+  "key": "compiler_v3",
+  "scope": "per_unit",
+  "desc": "编译器 v3：剥投递包装(SEG:)→组装嵌入式 PRIM: 载荷→write_prim 自安装",
+  "ret": "_wp",
+  "steps": [
+   {
+    "op": "str_sub",
+    "from_concept": "src:expr",
+    "start": "4",
+    "len": "0",
+    "out_concept": "work:source"
+   },
+   {
+    "op": "str_cat",
+    "a": "{\"key\": \"ev_src\", \"scope\": \"per_unit\", \"ret\": \"_r\", \"params\": {\"x\": \"num\", \"y\": \"num\"}, \"steps\": [{\"op\": \"eval_expr\", \"src\": \"",
+    "from_b": "work:source",
+    "out_concept": "work:p1"
+   },
+   {
+    "op": "str_cat",
+    "from_a": "work:p1",
+    "b": "\", \"out\": \"_r\"}]}",
+    "out_concept": "work:p2"
+   },
+   {
+    "op": "str_cat",
+    "a": "PRIM:",
+    "from_b": "work:p2",
+    "out_concept": "emit:prim"
+   },
+   {
+    "op": "write_prim",
+    "out": "_wp"
+   }
+  ]
+ },
+ "tests": [
+  {
+   "mem": {
+    "src:expr": "SEG:1+2*3"
+   },
+   "eval": [
+    {
+     "from_concept": "src:expr",
+     "x": 0,
+     "equals": 7
+    }
+   ]
+  },
+  {
+   "mem": {
+    "src:expr": "SEG:(x+2)*(x+3)"
+   },
+   "eval": [
+    {
+     "from_concept": "src:expr",
+     "x": 2,
+     "equals": 20
+    }
+   ]
+  },
+  {
+   "mem": {
+    "src:expr": "SEG:x*x"
+   },
+   "eval": [
+    {
+     "from_concept": "src:expr",
+     "x": 5,
+     "equals": 25
+    }
+   ]
+  },
+  {
+   "mem": {
+    "src:expr": "SEG:(x+y)*(x-y)"
+   },
+   "eval": [
+    {
+     "from_concept": "src:expr",
+     "x": 5,
+     "y": 3,
+     "equals": 16
+    }
+   ]
+  }
+ ]
+}

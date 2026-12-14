@@ -1,0 +1,17 @@
+# 单元模块 duy.selfwrite（自写域）
+# 功能：SKEL_GEN（骨架搬运编排·WRITE_PRIM/WRITE_RULE 已归算子域 duy/op.duy）
+# 层级：功能（组件）→ 模块（本文件）→ 框架；调用纪律：组件只调宿主算子·算子封装件调 duy/op.duy
+
+prim_key SKEL_GEN
+prim_scope per_gen
+prim_run once
+prim_precision 4
+prim_param cond expr
+prim_param skel_file str
+prim_param skel_text str
+prim_ret _fw
+# 骨架搬运：把骨架文本写入目标文件，并留档一份 gen_archive.duy 与完成标记
+file_write name='$skel_file' from_var='$skel_text' out='_fw'
+file_write name='gen_archive.duy' from_var='$skel_text' out='_fa2'
+# 完成标记（file_write 无单位依赖·per_gen 语境安全——感知回写文件形态）
+file_write name='gen_done.flag' from_var='$skel_file' out='_fd'

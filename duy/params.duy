@@ -1,0 +1,90 @@
+# 单元模块 duy.params（.duy 侧机制参数库·超级算子框架专用）
+
+# 定位：机制数值的 .duy 侧真源。组件步体**不钉字面量**，经 `call` 按名取值
+#   （`call prim='P_XXX' out='_槽'`）——call 在装载期内联展开为常量步，零运行期查表。
+# 契约（详见 duy/README.md「编写规则」）：
+#   · 框架内不重建参数体系：C++ 侧机制数值仍以标准参数库 STD_* 为唯一真源；
+#     .duy 侧机制数值以本文件为唯一真源，两边不得各钉一套。
+#   · 参数组件 = 极简常量组件：`prim_key P_<语义名>` + `prim_ret _v` + 一步 `eval_expr`。
+#     命名 `P_` 前缀为参数库标识，其后为功能语义名。
+#   · 取值尽量放在循环外（代级一次）——循环体内每次单位迭代都 call 会白白展开一遍。
+# 通过 .duy 组件实现的机制，其数值统一收编进本文件。
+
+prim_key P_OBS_BUDGET_BASE
+prim_scope per_gen
+prim_ret _v
+eval_expr src='8' out='_v'
+
+prim_key P_OBS_BUDGET_FLOOR
+prim_scope per_gen
+prim_ret _v
+eval_expr src='48' out='_v'
+
+prim_key P_OBS_CONSOLIDATE_RATE
+prim_scope per_gen
+prim_ret _v
+eval_expr src='0.15' out='_v'
+
+# ── 养分管道 MECH_PIPE 参数 ────────────────────────────────────────────
+
+prim_key P_NUTRIENT_RATE
+prim_scope per_gen
+prim_ret _v
+eval_expr src='0.8' out='_v'
+
+prim_key P_NUTRIENT_POOL_SCALE
+prim_scope per_gen
+prim_ret _v
+eval_expr src='0.25' out='_v'
+
+prim_key P_PIPE_CAP_PER_ALIVE
+prim_scope per_gen
+prim_ret _v
+eval_expr src='20' out='_v'
+
+prim_key P_PIPE_CAP_BASE
+prim_scope per_gen
+prim_ret _v
+eval_expr src='100' out='_v'
+
+prim_key P_PIPE_COUPLE_CONFLICT
+prim_scope per_gen
+prim_ret _v
+eval_expr src='2' out='_v'
+
+prim_key P_PIPE_COUPLE_RATE
+prim_scope per_gen
+prim_ret _v
+eval_expr src='0.05' out='_v'
+
+prim_key P_PIPE_COUPLE_HI
+prim_scope per_gen
+prim_ret _v
+eval_expr src='1.5' out='_v'
+
+prim_key P_PIPE_COUPLE_LO
+prim_scope per_gen
+prim_ret _v
+eval_expr src='0.5' out='_v'
+
+prim_key P_PIPE_SHARE_BASE_W
+prim_scope per_gen
+prim_ret _v
+eval_expr src='0.6' out='_v'
+
+prim_key P_PIPE_SHARE_NET_W
+prim_scope per_gen
+prim_ret _v
+eval_expr src='0.4' out='_v'
+
+prim_key P_PIPE_GIVE_RATE
+prim_scope per_gen
+prim_ret _v
+eval_expr src='0.3' out='_v'
+
+# ── 概念清理 CLEANUP_EVOLVED ────────────────────────────────────────────────
+
+prim_key P_MEM_DEL_MAX_LEN
+prim_scope per_gen
+prim_ret _v
+eval_expr src='64' out='_v'

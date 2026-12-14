@@ -1,0 +1,22 @@
+# 单元模块 duy/gen_src_feed.duy（源码感知喂·file_read 感知喂的首个接线组件）
+# 功能：SRC_FEED——dist 源码副本全文读取 → src:* 概念 text 记忆（引擎读自己的源码）
+# 约束：file_read 有 FILE_IO_MAX 截断（大文件落头部片段）·text 型记忆观测走 wm_txt 增量
+# ⚠ 必带 prim_ret：file_read 属写类算子（落记忆）→ 装载校验「含写类算子但未声明 ret」会让整件拒载
+#   （缺 ret ⇒ 组件不在役 ⇒ 引用它的规则拒装）·ret 须指最后一步 out
+# ⚠⚠ 必须 per_unit（不可 per_gen）：file_read 执行体调 write_text_mem(*u,...) 写**本单位** text 记忆，
+#   而 per_gen 语境 u==nullptr ⇒ 空指针硬崩——file_read 与 write_mem/measure 同列「单位级算子」
+# once = 引擎级门（VOP_ONCE·键集跨单位共享）：首到单位真读一次，其余单位 End 早退 ⇒ 全体单位零风暴
+
+prim_key SRC_FEED
+prim_scope per_unit
+prim_run once
+prim_param cond expr
+prim_ret _s7
+cond src='$cond'
+file_read name='dist/src_brain_core.cpp' out_concept='src:brain_core' out='_s1'
+file_read name='dist/src_brain_evolve.cpp' out_concept='src:brain_evolve' out='_s2'
+file_read name='dist/src_brain_mech.cpp' out_concept='src:brain_mech' out='_s3'
+file_read name='dist/src_brain_mem.cpp' out_concept='src:brain_mem' out='_s4'
+file_read name='dist/src_brain_signals.cpp' out_concept='src:brain_signals' out='_s5'
+file_read name='dist/src_brain_snap.cpp' out_concept='src:brain_snap' out='_s6'
+file_read name='dist/src_brain_srv.cpp' out_concept='src:brain_srv' out='_s7'

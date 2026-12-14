@@ -1,0 +1,129 @@
+# 单元模块 duy.op（算子域 A 类·无外部副作用算子的 .duy 形态集中文件）
+# 架构：算子封装组件集中本文件（A 类纯局部步）——含 B 类步组件归 duy/op_b.duy（层级分文件）
+# 封装形参名限规则层具名槽表（step_field_type：s=concept/var/boost_var/target/trig_out/skel_file/skel_text·
+# n=val/decay/ratio/coef/cap/radius/every·a=concepts/source·e=val_expr/prob/cond/base/gain/scale/rate/threshold）；
+# 不封装算子：str 寄存器族 13（ra/rb/ro 组件局部·封装断链）/while+stop+if（body 展开不可传）/
+# call（通路本体）/prim_dump（SELF_SENSE 即应用）/env_get+file_read+parse_expr+read_var+write_var（文本字段
+# 不具名·模板字面量是唯一形态）/pool_put+pool_get+once（键固化）/http_req+proc_run+ext_log（B 类外部出口
+# 无通用形参）/file_write（SKEL_GEN 即封装）/seg_call（one_gen.duy 6 壳即封装）/
+# remember+unit_get+unit_add+relations_weight（组合层指令·field/type 文本不具名·由组件步体直接使用）/
+# world_info_get（field 白名单只读·同族）
+# 调用纪律：组件只调宿主算子；功能域文件经 call 调用本文件组件（call 单源 prim_find·传参数值通道）
+
+prim_key GEN_MEM
+prim_scope per_unit
+prim_ret _wm
+prim_param concept str
+prim_param val num
+prim_param decay num
+prim_param val_expr expr
+prim_param prob expr
+prim_param cond expr
+# 生成记忆（cond 通过→prob 门控→val/val_expr 求值写入 knowledge）
+cond src='$cond'
+prob src='$prob'
+eval_expr src='$val_expr' fallback='$val' out='_v'
+write_mem type='knowledge' concept='$concept' val='$_v' decay='$decay' out='_wm'
+
+prim_key MEASURE
+prim_scope per_unit
+prim_ret $var
+prim_param var str
+prim_param source arr
+# 感知：source 概念记忆权重和 → $var
+measure source='$source' out='$var'
+
+prim_key MEASURE_ALIGN
+prim_scope per_gen
+prim_param radius num
+# 坐标符合率：与安全坐标距离 < radius 的存活单位占比 → ALIGN_RATE
+measure_align radius='$radius'
+
+prim_key CLEAR_MEM
+prim_scope per_unit
+prim_ret _sm
+prim_param concepts arr
+prim_param ratio num
+prim_param prob expr
+prim_param cond expr
+# 清除自身威胁记忆：concepts val *= ratio（cond/prob 门控）
+cond src='$cond'
+prob src='$prob'
+scale_mem concepts='$concepts' ratio='$ratio' fast_count=1 out='_sm'
+
+prim_key BOOST_PROB
+prim_scope per_unit
+prim_ret $var
+prim_param var str
+prim_param boost_var str
+prim_param base expr
+prim_param gain expr
+prim_param cap num
+# 概率合成：$var = clamp(base + $boost_var * gain, 0, cap)
+eval_expr src='$base' fallback='0' out='_b'
+eval_expr src='$gain' fallback='0' out='_g'
+eval_expr src='min(max(0,_b+$boost_var*_g),$cap)' out='$var'
+
+prim_key EVAL_EXPR
+prim_scope per_unit
+prim_ret _ee
+prim_param val_expr expr
+prim_param cond expr
+# 表达式求值：val_expr → 回执（规则层表达式算术的组件入口）
+cond src='$cond'
+eval_expr src='$val_expr' fallback='0' out='_ee'
+
+prim_key NOW
+prim_scope per_unit
+prim_ret _nw
+# 墙钟时间戳（秒·float 精度约 ±64 秒——粗粒度时间戳/文件名/缓存键用）
+now out='_nw'
+
+prim_key RAND_VAL
+prim_scope per_unit
+prim_ret _rv
+prim_param cond expr
+# 均匀随机值 [0,1)（单位流·min/max 缺省 0..1——区间变换走 EVAL_EXPR 线性映射）
+cond src='$cond'
+rand_val out='_rv'
+
+prim_key MEM_COUNT
+prim_scope per_unit
+prim_ret _mc
+prim_param concept str
+# 本单位某概念记忆条数（wmem_idx O(命中)）
+mem_count concept='$concept' out='_mc'
+
+prim_key CLAMP_VAR
+prim_scope per_unit
+prim_param var str
+# 变量钳制到 [min,max] 写回（缺省 0..1——变量表内流转·无回执）
+clamp_var var='$var'
+
+prim_key SELF_PATH
+prim_scope per_unit
+prim_ret _sp
+# 引擎工作目录落库（固化载体 self:cwd——out_concept 不具名·固化是唯一形态）·回执 = 落库长度
+self_path out_concept='self:cwd' out='_sp'
+
+prim_key STR_LEN
+prim_scope per_unit
+prim_ret _sl
+prim_param concept str
+# 文本长度：concept 的最新 text 记忆长度 → 回执（concept 具名槽·规则层直传）
+str_len concept='$concept' out='_sl'
+
+prim_key STR_READ_XFER
+prim_scope per_unit
+prim_ret _sr
+prim_param concept str
+# 文本中转读：concept 的最新 text → 落固化中转概念 xfer:str（out_concept 不具名·中转是唯一通用形态
+# ——调用方同代同单位再从 xfer:str 读·两跳）→ 回执 = 落库长度
+str_read concept='$concept' out_concept='xfer:str' out='_sr'
+
+prim_key PARSE_EXPR
+prim_scope per_unit
+prim_ret _pe
+prim_param concept str
+# 记忆取指求值（元循环）：concept 的 text 文本 → 运行期 parse 求值 → 回执（表达式文本存记忆·src 不具名的组件通路）
+parse_expr from_concept='$concept' out='_pe'

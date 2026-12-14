@@ -1,0 +1,221 @@
+{
+ "mold": "json_esc_v1",
+ "desc": "引擎核心件切片二：JSON 字符串转义 json_esc（brain_mem.cpp:145-157）·记忆库与全部落盘的唯一转义出口。语义 = 逐字符独立映射（无栈依赖）：\" → \\\" · \\ → \\\\ · \\n → \\n · \\r → \\r · \\t → \\t · 其余原样。骨架取三元分支：引号/反斜杠/普通，各用 str_sub 的 start=条件-1 做条件拼接。",
+ "skeleton": {
+  "key": "json_esc_lang",
+  "scope": "per_unit",
+  "ret": "_rl",
+  "steps": [
+   {
+    "op": "str_read",
+    "concept": "src:in",
+    "out_concept": "w:src",
+    "out": "_len"
+   },
+   {
+    "op": "eval_expr",
+    "src": "0",
+    "out": "_i"
+   },
+   {
+    "op": "str_cat",
+    "a": "",
+    "b": "",
+    "out_concept": "w:out",
+    "out": "_o0"
+   },
+   {
+    "op": "str_cat",
+    "a": "\\",
+    "out_concept": "c:bs",
+    "out": "_c0"
+   },
+   {
+    "op": "str_cat",
+    "a": "\"",
+    "out_concept": "c:q",
+    "out": "_c1"
+   },
+   {
+    "op": "while",
+    "until": "(_i+1-_len)",
+    "out": "_w1",
+    "body": [
+     {
+      "op": "str_sub",
+      "from_concept": "w:src",
+      "start": "(0+$_i)",
+      "len": "1",
+      "out_concept": "w:cur",
+      "out": "_cs"
+     },
+     {
+      "op": "str_ord",
+      "from_concept": "w:cur",
+      "out": "_c"
+     },
+     {
+      "op": "eval_expr",
+      "src": "1-min(1,abs($_c-34))",
+      "out": "_isq"
+     },
+     {
+      "op": "eval_expr",
+      "src": "1-min(1,abs($_c-92))",
+      "out": "_isb"
+     },
+     {
+      "op": "eval_expr",
+      "src": "1-min(1,max(0,(0+$_isq)+$_isb))",
+      "out": "_isnor"
+     },
+     {
+      "op": "str_sub",
+      "from_concept": "c:bs",
+      "start": "0",
+      "len": "1",
+      "out_concept": "w:b",
+      "out": "_b0"
+     },
+     {
+      "op": "str_sub",
+      "from_concept": "c:q",
+      "start": "($_isq-1)",
+      "len": "1",
+      "out_concept": "w:t1",
+      "out": "_a1"
+     },
+     {
+      "op": "str_cat",
+      "from_a": "w:b",
+      "from_b": "w:t1",
+      "out_concept": "w:t2",
+      "out": "_a2"
+     },
+     {
+      "op": "str_sub",
+      "from_concept": "w:t2",
+      "start": "($_isq-1)",
+      "len": "2",
+      "out_concept": "w:t3",
+      "out": "_a3"
+     },
+     {
+      "op": "str_cat",
+      "from_a": "w:out",
+      "from_b": "w:t3",
+      "out_concept": "w:out",
+      "out": "_o1"
+     },
+     {
+      "op": "str_sub",
+      "from_concept": "c:bs",
+      "start": "($_isb-1)",
+      "len": "1",
+      "out_concept": "w:t4",
+      "out": "_a4"
+     },
+     {
+      "op": "str_cat",
+      "from_a": "w:b",
+      "from_b": "w:t4",
+      "out_concept": "w:t5",
+      "out": "_a5"
+     },
+     {
+      "op": "str_sub",
+      "from_concept": "w:t5",
+      "start": "($_isb-1)",
+      "len": "2",
+      "out_concept": "w:t6",
+      "out": "_a6"
+     },
+     {
+      "op": "str_cat",
+      "from_a": "w:out",
+      "from_b": "w:t6",
+      "out_concept": "w:out",
+      "out": "_o2"
+     },
+     {
+      "op": "str_sub",
+      "from_concept": "w:cur",
+      "start": "($_isnor-1)",
+      "len": "1",
+      "out_concept": "w:t7",
+      "out": "_a7"
+     },
+     {
+      "op": "str_cat",
+      "from_a": "w:out",
+      "from_b": "w:t7",
+      "out_concept": "w:out",
+      "out": "_o3"
+     },
+     {
+      "op": "eval_expr",
+      "src": "$_i+1",
+      "out": "_i"
+     },
+     {
+      "op": "eval_expr",
+      "src": "(0+$_len)",
+      "out": "_len"
+     }
+    ]
+   },
+   {
+    "op": "str_read",
+    "concept": "w:out",
+    "out_concept": "emit:esc",
+    "out": "_rl"
+   }
+  ]
+ },
+ "tests": [
+  {
+   "mem": {
+    "src:in": "a\"b"
+   },
+   "expect": [
+    {
+     "concept": "emit:esc",
+     "equals": "a\\\"b"
+    }
+   ]
+  },
+  {
+   "mem": {
+    "src:in": "a\\b"
+   },
+   "expect": [
+    {
+     "concept": "emit:esc",
+     "equals": "a\\\\b"
+    }
+   ]
+  },
+  {
+   "mem": {
+    "src:in": "ab"
+   },
+   "expect": [
+    {
+     "concept": "emit:esc",
+     "equals": "ab"
+    }
+   ]
+  },
+  {
+   "mem": {
+    "src:in": "x y"
+   },
+   "expect": [
+    {
+     "concept": "emit:esc",
+     "equals": "x y"
+    }
+   ]
+  }
+ ]
+}

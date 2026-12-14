@@ -1,0 +1,52 @@
+{
+ "formulas": [
+  {
+   "id": "sq",
+   "tree": [
+    "*",
+    "x",
+    "x"
+   ],
+   "render": "x*x",
+   "semantic": "square",
+   "origin": "seed",
+   "verified_err": 0.0
+  },
+  {
+   "id": "sq_plus_2x_plus_1",
+   "tree": [
+    "+",
+    [
+     "+",
+     [
+      "*",
+      "x",
+      "x"
+     ],
+     [
+      "*",
+      2,
+      "x"
+     ]
+    ],
+    1
+   ],
+   "render": "x*x+2*x+1",
+   "semantic": "(x+1)^2",
+   "origin": "seed",
+   "verified_err": 0.0
+  },
+  {
+   "id": "a6",
+   "tree": [
+    "*",
+    "y",
+    "y"
+   ],
+   "render": "y*y",
+   "semantic": "square-y",
+   "origin": "seed",
+   "verified_err": 0.0
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+# 单元模块 duy.one_gen（编排域）
+# 功能：编排壳（seg_call 调用 C++ 宿主段函数）+ 功能级组件 MECH_PIPE（养分管道）
+# 层级：功能（组件）→ 模块（本文件）→ 框架
+# 调用纪律：编排组件只调 seg_call（段宿主·计算核保留在 C++）；跨文件调用合法（call 单源）
+# 接入：per_gen 规则引用（brain_rules.json·scope=per_gen）→ rules_apply 尾部 per_gen 执行点
+# 语义：段 = one_gen 流水的一段计算核；编排顺序/启停由本文件声明（可热重载）
+# ⚠ 壳禁加 prim_ret（seg_call 无 out 字段·ret 悬空 = 装载校验拒 ⇒ 六壳停摆 + 引用它们的规则拒装）
+
+prim_key FORAGE
+prim_scope per_gen
+prim_param cond expr
+cond src='$cond'
+seg_call name='forage'
+
+prim_key ENSEMBLES
+prim_scope per_gen
+prim_phase pre_rules
+prim_param cond expr
+cond src='$cond'
+seg_call name='ensembles'
+
+prim_key LAYER
+prim_scope per_gen
+prim_phase pre_rules
+prim_param cond expr
+cond src='$cond'
+seg_call name='layer'
+
+prim_key SENSE
+prim_scope per_gen
+prim_phase pre_rules
+prim_param cond expr
+cond src='$cond'
+seg_call name='sense'
+
+prim_key TAIL
+prim_scope per_gen
+prim_param cond expr
+cond src='$cond'
+seg_call name='tail'
+
+prim_key ADV_MAINT
+prim_scope per_gen
+prim_phase pre_rules
+prim_param cond expr
+cond src='$cond'
+seg_call name='adv_maint'
+
+prim_key MECH_PIPE
+prim_scope per_gen
+prim_param cond expr
+prim_ret _ps
+# 养分管道（血液模型）：池读→注入量→遍历1 全体计数→池上限→遍历2 网络聚合（LA=level7 排除）→
+#       遍历3 分配（pipe_unit_state 五字段批量读）→池写一次
+# g_pipe = pool 键 'g_pipe'（不入快照·重启自愈）——局部槽 _gp 累退·池读写各一次
+# 机制数值全部取自 duy/params.duy（循环外代级取一次）
+cond src='$cond'
+call prim='P_NUTRIENT_RATE' out='_nr'
+call prim='P_NUTRIENT_POOL_SCALE' out='_nps'
+call prim='P_PIPE_CAP_PER_ALIVE' out='_cpa'
+call prim='P_PIPE_CAP_BASE' out='_capb'
+call prim='P_PIPE_COUPLE_CONFLICT' out='_cf'
+call prim='P_PIPE_COUPLE_RATE' out='_cr'
+call prim='P_PIPE_COUPLE_HI' out='_chi'
+call prim='P_PIPE_COUPLE_LO' out='_clo'
+call prim='P_PIPE_SHARE_BASE_W' out='_bw'
+call prim='P_PIPE_SHARE_NET_W' out='_nwt'
+call prim='P_PIPE_GIVE_RATE' out='_gr'
+pipe_get out='_gp'
+world_info_get field='nutrient' out='_nu'
+eval_expr src='_nu*_nr' out='_nut'
+eval_expr src='0' out='_alive'
+eval_expr src='0' out='_lvl'
+unit_foreach
+body_open
+ eval_expr src='_alive+1' out='_alive'
+ unit_get field='level' out='_lv'
+ eval_expr src='_lvl+_lv' out='_lvl'
+body_close
+eval_expr src='_lvl/max(1,_alive)' out='_avg'
+eval_expr src='_nut*max(1,_alive)*(1+_avg*_nps)' out='_wp'
+eval_expr src='min(_gp+_wp,max(_capb,_alive)*_cpa)' out='_gp'
+eval_expr src='0' out='_netw'
+unit_foreach
+body_open
+ unit_get field='level' out='_lv2'
+ if cond='_lv2<7'
+ body_open
+  relations_weight out='_nv'
+  eval_expr src='_netw+_nv' out='_netw'
+ body_close
+body_close
+unit_foreach
+body_open
+ unit_get field='level' out='_lv3'
+ if cond='_lv3<7'
+ body_open
+  pipe_unit_state out='_en' out2='_lv4' out3='_sp' out4='_as' out5='_ac'
+  eval_expr src='max(0,_sp-_en)' out='_need'
+  eval_expr src='min(_chi,max(_clo,(1+(_as-_ac*_cf)*_cr)))' out='_cp'
+  relations_weight out='_nv3'
+  eval_expr src='_gp*((_bw/max(1,_alive))+((_nv3*_nwt)/max(0.000000001,_netw)))*_cp' out='_share'
+  if cond='_need>0'
+  body_open
+   eval_expr src='min(_need,_share)' out='_give'
+  body_close
+  if cond='_need<=0'
+  body_open
+   eval_expr src='_share*_gr' out='_give'
+  body_close
+  unit_add field='energy' from='_give' out='_ea'
+  eval_expr src='_gp-_give' out='_gp'
+ body_close
+body_close
+pipe_set from='_gp' out='_ps'

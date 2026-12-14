@@ -1,0 +1,29 @@
+{
+ "key": "pattern_evolve",
+ "desc": "引擎模式「演化」：按比率缩放记忆（衰减/巩固/降权同一动作·比率不同）",
+ "src": "代码库「演化」族模式归纳：20 个函数 / 636 行 ⇒ 1 个模式",
+ "params": ["ratio"],
+ "steps": [
+  {"op": "scale_mem", "concepts": "out:e1", "ratio": "$ratio", "out": "_s1"}
+ ],
+ "verified": {
+  "method": "比值法（消除 per_unit 多单位累积干扰）",
+  "base_ratio_1_0": 578.351,
+  "ratio_0_5": 115.62,
+  "observed_ratio": 0.1999,
+  "expected_linear": 0.5,
+  "param_works": true,
+  "linear": false,
+  "note": "参数化**生效**（ratio 改变 ⇒ 结果显著不同）·但**非线性**（0.5→0.2）"
+ },
+ "note": [
+  "⚠ **两个注意点**：",
+  "1. **per_gen 段 env.u=nullptr ⇒ 写记忆算子必崩**——用 per_gen 装写记忆组件会导致引擎崩溃",
+  "   ⇒ 演化模式**必须 per_unit**",
+  "2. **概念全局共享** ⇒ per_unit 下多单位各写同一概念·measure 读到累积值",
+  "   ⇒ 解法：**比值法**（跑 ratio=1.0 得基准 B·再跑目标 ratio 得 V·看 V/B）——不看绝对值",
+  "⚠ **原语模板字段只支持 NUM/STR**（brain_words.cpp:886-889）⇒",
+  "   scale_mem 的 concepts **不能用数组**（`[\"x\"]` 装载被拒）·只能用字符串（单概念）",
+  "⚠ ratio 语义非线性（受记忆衰减/上限机制影响）·用于精确衰减需另查口径"
+ ]
+}
