@@ -364,7 +364,7 @@ See [commands.md](commands.md) for details.
 | Self-write rate limiting | 20-generation cooldown per key/id + hash dirty check |
 | Sandbox isolation | No access to entry stores, no write-back, no release |
 | Manual release | The three steps `sig_mark` → `sig_admit` → `sig_release` cannot be automated |
-| Random stream conventions | Per-unit random streams + floating-point merge in unit order (used to reduce uncertainty; full reproducibility is not promised) |
+| Random stream conventions | Per-unit random streams + floating-point merge in unit order (used to reduce run-to-run variability; full reproducibility is not promised) |
 
 ---
 
